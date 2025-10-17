@@ -14,3 +14,6 @@ wheels/
 
 # UV Python Manager
 uv.lock
+
+# Environment secrets
+.env
