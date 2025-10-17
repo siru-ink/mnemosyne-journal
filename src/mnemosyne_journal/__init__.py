@@ -3,13 +3,13 @@ import argparse
 
 def show_license_details():
     print(
-        "This app is licensed under the GPL v3 or later license. Please see <https://www.gnu.org/licenses/gpl-3.0.en.html> for a complete copy of the license, as well as the LICENSE.md file included with this Python package."
+        "This app is licensed under the GPL v3 or later license. Please see\n<https://www.gnu.org/licenses/gpl-3.0.en.html> for a complete copy of the license, as well as the LICENSE.md\nfile included with this Python package."
     )
 
 
 def show_copying():
     print(
-        "For full information on what is and is not allowed in term of copying, distribution, and reuse of the code in this app, please see the full license at <https://www.gnu.org/licenses/gpl-3.0.en.html>."
+        "For full information on what is and is not allowed in term of copying, distribution, and\nreuse of the code in this app, please see the full license at\n<https://www.gnu.org/licenses/gpl-3.0.en.html>."
     )
 
 

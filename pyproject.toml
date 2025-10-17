@@ -1,5 +1,5 @@
 [project]
-name = "mnemosyne"
+name = "mnemosyne-journal"
 version = "0.1.0"
 description = "A simple encrypted journaling application that is named after the ancient Greek goddess of memories."
 readme = "README.md"
@@ -11,7 +11,7 @@ dependencies = []
 license = "GPL-3.0-or-later"
 
 [project.scripts]
-siru-mnemosyne = "mnemosyne:main"
+siru-mnemosyne = "mnemosyne_journal:main"
 
 [build-system]
 requires = ["uv_build>=0.9.0,<0.10.0"]
