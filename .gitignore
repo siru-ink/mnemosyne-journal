@@ -11,3 +11,6 @@ wheels/
 
 # MacOS System Files
 .DS_Store
+
+# UV Python Manager
+uv.lock
