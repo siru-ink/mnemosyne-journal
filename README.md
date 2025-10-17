@@ -1,3 +1,6 @@
+![Static Badge](https://img.shields.io/badge/Python-3.13-brightgreen?logo=python)
+![Static Badge](https://img.shields.io/badge/License-GPLv3-brightgreen)
+
 # Mnemosyne Journaling
 
 A simple encrypted journaling application. Named after the ancient Greek goddess of memories.
