@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = []
+license = "GPL-3.0-or-later"
 
 [project.scripts]
 siru-mnemosyne = "mnemosyne:main"
@@ -18,5 +19,6 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "jedi-language-server>=0.45.1",
     "ruff>=0.14.1",
 ]
