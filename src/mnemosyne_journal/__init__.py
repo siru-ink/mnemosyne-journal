@@ -160,12 +160,13 @@ def main() -> None:
         "--content",
         help="The content of the journal entry. I.e. the text you are writing.",
     )
+    parser.add_argument(
+        "-p", "--password", help="The password used for encryption/decryption."
+    )
     args = parser.parse_args()
     if args.version:
         print(f"Mnemosyne Journaling by Siru: Version {__version__}")
-    elif args.license_details:
+    if args.license_details:
         show_license_details()
-    elif args.show_copying:
+    if args.show_copying:
         show_copying()
-    else:
-        pass
