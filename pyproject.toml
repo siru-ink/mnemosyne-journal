@@ -3,22 +3,37 @@ name = "mnemosyne-journal"
 version = "0.1.0"
 description = "A simple encrypted journaling application that is named after the ancient Greek goddess of memories."
 readme = "README.md"
-authors = [
-    { name = "siru", email = "main@codessh.de" }
-]
 requires-python = ">=3.13"
-dependencies = []
 license = "GPL-3.0-or-later"
+authors = [{ name = "siru", email = "main@codessh.de" }]
+maintainers = [{ name = "siru", email = "main@codessh.de" }]
+keywords = ["journaling"]
+classifiers = [
+  "Development Status :: 1 - Planning",
+  "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+  "Natural Language :: English",
+  "Programming Language :: Python :: 3",
+  "Topic :: Office/Business :: News/Diary",
+  "Typing :: Typed"
+]
+dependencies = []
+
+[project.urls]
+documentation = "https://codeberg.org/siru/mnemosyne-journal/wiki"
+homepage = "https://mnemosyne.codessh.de/"
+issues = "https://codeberg.org/siru/mnemosyne-journal/issues"
+source = "https://codeberg.org/siru/mnemosyne-journal"
 
 [project.scripts]
 siru-mnemosyne = "mnemosyne_journal:main"
 
+[dependency-groups]
+dev = [
+  "jedi-language-server>=0.45.1",
+  "ruff>=0.14.1",
+  "tombi>=0.6.34",
+]
+
 [build-system]
 requires = ["uv_build>=0.9.0,<0.10.0"]
 build-backend = "uv_build"
-
-[dependency-groups]
-dev = [
-    "jedi-language-server>=0.45.1",
-    "ruff>=0.14.1",
-]
