@@ -2,9 +2,12 @@ import argparse
 import base64
 import pathlib
 from datetime import datetime
+from sys import stderr
 
 import argon2
 from Cryptodome.Cipher import AES
+
+__version__ = "0.1.0"
 
 
 class JournalEntry:
@@ -79,6 +82,31 @@ class JournalEntry:
         self.salt = parts[4]
         self.password_hash = parts[5]
 
+    def decrypt_text(self, text_password: str) -> None:
+        password_hasher = argon2.PasswordHasher()
+        hashed_password = password_hasher.hash(
+            text_password,
+            salt=base64.b64decode(self.salt + "=" * (-len(self.salt[-1]) % 4)),
+        )
+        parts = hashed_password.split("$")
+        if (
+            self.argon_type != parts[1]
+            or self.argon_version != parts[2]
+            or self.argon_params != parts[3]
+        ):
+            print(
+                "The argon2 version seems to no longer match the one used to encrypt this text.",
+                file=stderr,
+            )
+        password_hash_binary = base64.b64decode(parts[-1] + "=" * (-len(parts[-1]) % 4))
+        cipher = AES.new(password_hash_binary, mode=AES.MODE_OCB, nonce=self.nonce)
+        try:
+            self.plaintext = cipher.decrypt_and_verify(
+                self.ciphertext, self.tag
+            ).decode("utf-8")
+        except ValueError:
+            print("The message was modified or key was incorrect.")
+
 
 def show_license_details() -> None:
     print(
@@ -127,17 +155,17 @@ def main() -> None:
         help="Print the conditions under which the code for this app can be reused.",
         action="store_true",
     )
+    parser.add_argument(
+        "-c",
+        "--content",
+        help="The content of the journal entry. I.e. the text you are writing.",
+    )
     args = parser.parse_args()
     if args.version:
-        print("Mnemosyne Journaling by Siru: Version 0.1.0")
+        print(f"Mnemosyne Journaling by Siru: Version {__version__}")
     elif args.license_details:
         show_license_details()
     elif args.show_copying:
         show_copying()
     else:
-        # temp = JournalEntry("Hello World!")
-        # get_encryption_key("password", temp)
-        # encrypt_text(temp)
-        # write_entry(temp)
-        entry = read_entry("20251020123354.txt")
-        print(entry)
+        pass
