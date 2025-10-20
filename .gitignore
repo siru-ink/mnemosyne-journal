@@ -17,3 +17,6 @@ uv.lock
 
 # Environment secrets
 .env
+
+# Git
+.gitmessage
