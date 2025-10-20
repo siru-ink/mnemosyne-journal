@@ -32,6 +32,53 @@ class JournalEntry:
             + f"Salt: {self.salt}"
         )
 
+    def encrypt_text(self) -> None:
+        # Convert the password hash into binary representation
+        # More info on padding: <https://stackoverflow.com/questions/2941995/>
+        password_hash_binary = base64.b64decode(
+            self.password_hash + "=" * (-len(self.password_hash) % 4)
+        )
+        # Create an AES cipher object
+        cipher = AES.new(password_hash_binary, AES.MODE_OCB)
+        assert len(cipher.nonce) == 15
+        self.nonce = cipher.nonce
+        # Convert plaintext into binary representation
+        data = self.plaintext.encode("utf-8")
+        # Encrypt
+        ciphertext, tag = cipher.encrypt_and_digest(data)
+        # Save
+        self.ciphertext = ciphertext
+        self.tag = tag
+
+    def write_entry(self) -> None:
+        # The default storage directory for the information from this app
+        directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
+        # Make sure that the base directories actually exist
+        directory_path.mkdir(parents=True, exist_ok=True)
+        # The path to the current new journal entry file
+        file_path = directory_path / datetime.now().strftime("%Y%m%d%H%M%S.txt")
+        with open(file_path, "w") as my_file:
+            nonceb64 = base64.b64encode(self.nonce).decode("utf-8")
+            my_file.write("Nonce$" + nonceb64 + "\n")
+            tagb64 = base64.b64encode(self.tag).decode("utf-8")
+            my_file.write("Tag$" + tagb64 + "\n")
+            my_file.write("Argon Type$" + self.argon_type + "\n")
+            my_file.write("Argon Version$" + self.argon_version + "\n")
+            my_file.write("Argon Params$" + self.argon_params + "\n")
+            my_file.write("Argon Salt$" + self.salt + "\n")
+            ciphertextb64 = base64.b64encode(self.ciphertext).decode("utf-8")
+            my_file.write("Ciphertext$" + ciphertextb64 + "\n")
+
+    def get_encryption_key(self, text_password: str) -> None:
+        password_hasher = argon2.PasswordHasher()
+        hashed = password_hasher.hash(text_password)
+        parts = hashed.split("$")
+        self.argon_type = parts[1]
+        self.argon_version = parts[2]
+        self.argon_params = parts[3]
+        self.salt = parts[4]
+        self.password_hash = parts[5]
+
 
 def show_license_details() -> None:
     print(
@@ -43,45 +90,6 @@ def show_copying() -> None:
     print(
         "For full information on what is and is not allowed in term of copying, distribution, and\nreuse of the code in this app, please see the full license at\n<https://www.gnu.org/licenses/gpl-3.0.en.html>."
     )
-
-
-def write_entry(entry: JournalEntry) -> None:
-    # The default storage directory for the information from this app
-    directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
-    # Make sure that the base directories actually exist
-    directory_path.mkdir(parents=True, exist_ok=True)
-    # The path to the current new journal entry file
-    file_path = directory_path / datetime.now().strftime("%Y%m%d%H%M%S.txt")
-    with open(file_path, "w") as my_file:
-        nonceb64 = base64.b64encode(entry.nonce).decode("utf-8")
-        my_file.write("Nonce$" + nonceb64 + "\n")
-        tagb64 = base64.b64encode(entry.tag).decode("utf-8")
-        my_file.write("Tag$" + tagb64 + "\n")
-        my_file.write("Argon Type$" + entry.argon_type + "\n")
-        my_file.write("Argon Version$" + entry.argon_version + "\n")
-        my_file.write("Argon Params$" + entry.argon_params + "\n")
-        my_file.write("Argon Salt$" + entry.salt + "\n")
-        ciphertextb64 = base64.b64encode(entry.ciphertext).decode("utf-8")
-        my_file.write("Ciphertext$" + ciphertextb64 + "\n")
-
-
-def encrypt_text(entry: JournalEntry) -> None:
-    # Convert the password hash into binary representation
-    # More info on padding: <https://stackoverflow.com/questions/2941995/>
-    password_hash_binary = base64.b64decode(
-        entry.password_hash + "=" * (-len(entry.password_hash) % 4)
-    )
-    # Create an AES cipher object
-    cipher = AES.new(password_hash_binary, AES.MODE_OCB)
-    assert len(cipher.nonce) == 15
-    entry.nonce = cipher.nonce
-    # Convert plaintext into binary representation
-    data = entry.plaintext.encode("utf-8")
-    # Encrypt
-    ciphertext, tag = cipher.encrypt_and_digest(data)
-    # Save
-    entry.ciphertext = ciphertext
-    entry.tag = tag
 
 
 def read_entry(file_name: str) -> JournalEntry | None:
@@ -99,17 +107,6 @@ def read_entry(file_name: str) -> JournalEntry | None:
         entry.salt = content[5].split("$")[1]
         entry.ciphertext = base64.b64decode(content[6].split("$")[1])
         return entry
-
-
-def get_encryption_key(text_password: str, entry: JournalEntry) -> None:
-    password_hasher = argon2.PasswordHasher()
-    hashed = password_hasher.hash(text_password)
-    parts = hashed.split("$")
-    entry.argon_type = parts[1]
-    entry.argon_version = parts[2]
-    entry.argon_params = parts[3]
-    entry.salt = parts[4]
-    entry.password_hash = parts[5]
 
 
 def main() -> None:
