@@ -32,7 +32,6 @@ siru-mnemosyne = "mnemosyne_journal:main"
 
 [dependency-groups]
 dev = [
-  "jedi-language-server>=0.45.1",
   "ruff>=0.14.1",
   "tombi>=0.6.34",
   "ty>=0.0.1a23",
