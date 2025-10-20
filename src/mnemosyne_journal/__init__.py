@@ -11,7 +11,7 @@ class JournalEntry:
     """Simple class that bundles all the different parts of a journal entry for easy access
     throughout the proram."""
 
-    def __init__(self, plaintext: str):
+    def __init__(self, plaintext: str = ""):
         self.plaintext: str = plaintext
         self.nonce: bytes = None
         self.tag: bytes = None
@@ -21,6 +21,16 @@ class JournalEntry:
         self.argon_params: str = None
         self.salt: str = None
         self.password_hash: str = None
+
+    def __str__(self):
+        return (
+            f"Nonce: {repr(self.nonce)}\n"
+            + f"Tag: {repr(self.tag)}\n"
+            + f"Argon Type: {self.argon_type}\n"
+            + f"Argon Version: {self.argon_version}\n"
+            + f"Argon Params: {self.argon_params}\n"
+            + f"Salt: {self.salt}"
+        )
 
 
 def show_license_details() -> None:
@@ -74,6 +84,23 @@ def encrypt_text(entry: JournalEntry) -> None:
     entry.tag = tag
 
 
+def read_entry(file_name: str) -> JournalEntry | None:
+    directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
+    file_path = directory_path / file_name
+    with open(file_path, "r") as my_file:
+        data = my_file.read()
+        content = data.split("\n")
+        entry = JournalEntry()
+        entry.nonce = base64.b64decode(content[0].split("$")[1])
+        entry.tag = base64.b64decode(content[1].split("$")[1])
+        entry.argon_type = content[2].split("$")[1]
+        entry.argon_version = content[3].split("$")[1]
+        entry.argon_params = content[4].split("$")[1]
+        entry.salt = content[5].split("$")[1]
+        entry.ciphertext = base64.b64decode(content[6].split("$")[1])
+        return entry
+
+
 def get_encryption_key(text_password: str, entry: JournalEntry) -> None:
     password_hasher = argon2.PasswordHasher()
     hashed = password_hasher.hash(text_password)
@@ -111,7 +138,9 @@ def main() -> None:
     elif args.show_copying:
         show_copying()
     else:
-        temp = JournalEntry("Hello World!")
-        get_encryption_key("password", temp)
-        encrypt_text(temp)
-        write_entry(temp)
+        # temp = JournalEntry("Hello World!")
+        # get_encryption_key("password", temp)
+        # encrypt_text(temp)
+        # write_entry(temp)
+        entry = read_entry("20251020123354.txt")
+        print(entry)
