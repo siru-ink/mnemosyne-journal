@@ -16,7 +16,10 @@ classifiers = [
   "Topic :: Office/Business :: News/Diary",
   "Typing :: Typed"
 ]
-dependencies = []
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    "pycryptodomex>=3.23.0",
+]
 
 [project.urls]
 documentation = "https://codeberg.org/siru/mnemosyne-journal/wiki"
@@ -32,6 +35,7 @@ dev = [
   "jedi-language-server>=0.45.1",
   "ruff>=0.14.1",
   "tombi>=0.6.34",
+  "ty>=0.0.1a23",
 ]
 
 [build-system]

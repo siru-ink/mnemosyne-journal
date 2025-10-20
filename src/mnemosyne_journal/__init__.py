@@ -1,6 +1,26 @@
 import argparse
+import base64
 import pathlib
 from datetime import datetime
+
+import argon2
+from Cryptodome.Cipher import AES
+
+
+class JournalEntry:
+    """Simple class that bundles all the different parts of a journal entry for easy access
+    throughout the proram."""
+
+    def __init__(self, plaintext: str):
+        self.plaintext: str = plaintext
+        self.nonce: bytes = None
+        self.tag: bytes = None
+        self.ciphertext: bytes = None
+        self.argon_type: str = None
+        self.argon_version: str = None
+        self.argon_params: str = None
+        self.salt: str = None
+        self.password_hash: str = None
 
 
 def show_license_details() -> None:
@@ -15,21 +35,54 @@ def show_copying() -> None:
     )
 
 
-def _test_fn() -> None:
-    home_directory = pathlib.Path().home() / ".mnemosyne" / "entries"
-    print(str(home_directory))
-
-
-def write_entry(entry_text: str) -> None:
+def write_entry(entry: JournalEntry) -> None:
     # The default storage directory for the information from this app
     directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
     # Make sure that the base directories actually exist
     directory_path.mkdir(parents=True, exist_ok=True)
     # The path to the current new journal entry file
     file_path = directory_path / datetime.now().strftime("%Y%m%d%H%M%S.txt")
-    print(str(file_path))  # TODO remove line
     with open(file_path, "w") as my_file:
-        my_file.write(entry_text)
+        nonceb64 = base64.b64encode(entry.nonce).decode("utf-8")
+        my_file.write("Nonce$" + nonceb64 + "\n")
+        tagb64 = base64.b64encode(entry.tag).decode("utf-8")
+        my_file.write("Tag$" + tagb64 + "\n")
+        my_file.write("Argon Type$" + entry.argon_type + "\n")
+        my_file.write("Argon Version$" + entry.argon_version + "\n")
+        my_file.write("Argon Params$" + entry.argon_params + "\n")
+        my_file.write("Argon Salt$" + entry.salt + "\n")
+        ciphertextb64 = base64.b64encode(entry.ciphertext).decode("utf-8")
+        my_file.write("Ciphertext$" + ciphertextb64 + "\n")
+
+
+def encrypt_text(entry: JournalEntry) -> None:
+    # Convert the password hash into binary representation
+    # More info on padding: <https://stackoverflow.com/questions/2941995/>
+    password_hash_binary = base64.b64decode(
+        entry.password_hash + "=" * (-len(entry.password_hash) % 4)
+    )
+    # Create an AES cipher object
+    cipher = AES.new(password_hash_binary, AES.MODE_OCB)
+    assert len(cipher.nonce) == 15
+    entry.nonce = cipher.nonce
+    # Convert plaintext into binary representation
+    data = entry.plaintext.encode("utf-8")
+    # Encrypt
+    ciphertext, tag = cipher.encrypt_and_digest(data)
+    # Save
+    entry.ciphertext = ciphertext
+    entry.tag = tag
+
+
+def get_encryption_key(text_password: str, entry: JournalEntry) -> None:
+    password_hasher = argon2.PasswordHasher()
+    hashed = password_hasher.hash(text_password)
+    parts = hashed.split("$")
+    entry.argon_type = parts[1]
+    entry.argon_version = parts[2]
+    entry.argon_params = parts[3]
+    entry.salt = parts[4]
+    entry.password_hash = parts[5]
 
 
 def main() -> None:
@@ -58,4 +111,7 @@ def main() -> None:
     elif args.show_copying:
         show_copying()
     else:
-        write_entry("test")
+        temp = JournalEntry("Hello World!")
+        get_encryption_key("password", temp)
+        encrypt_text(temp)
+        write_entry(temp)
