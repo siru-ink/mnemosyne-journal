@@ -166,7 +166,21 @@ def main() -> None:
     args = parser.parse_args()
     if args.version:
         print(f"Mnemosyne Journaling by Siru: Version {__version__}")
-    if args.license_details:
+    elif args.license_details:
         show_license_details()
-    if args.show_copying:
+    elif args.show_copying:
         show_copying()
+    elif args.content is None:
+        print(
+            "Please provide a content to be stored as the journal entry using the --content option."
+        )
+    elif args.password is None:
+        print(
+            "Journal entries can only be stored if a password is provided using the --password option."
+        )
+    else:
+        entry = JournalEntry(args.content)
+        entry.get_encryption_key(args.password)
+        entry.encrypt_text()
+        entry.write_entry()
+        print("The journal entry was stored succesfully.")
