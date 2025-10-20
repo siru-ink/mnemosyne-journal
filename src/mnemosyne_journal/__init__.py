@@ -120,7 +120,7 @@ def show_copying() -> None:
     )
 
 
-def read_entry(file_name: str) -> JournalEntry | None:
+def read_entry(file_name: str) -> JournalEntry:
     directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
     file_path = directory_path / file_name
     with open(file_path, "r") as my_file:
@@ -163,6 +163,11 @@ def main() -> None:
     parser.add_argument(
         "-p", "--password", help="The password used for encryption/decryption."
     )
+    parser.add_argument(
+        "-r",
+        "--read",
+        help="Opens up a specific journal entry for reading given the entry timestamp in the YYYYMMDDHHMMSS format.",
+    )
     args = parser.parse_args()
     if args.version:
         print(f"Mnemosyne Journaling by Siru: Version {__version__}")
@@ -170,6 +175,13 @@ def main() -> None:
         show_license_details()
     elif args.show_copying:
         show_copying()
+    elif args.read is not None:
+        if args.password is None:
+            print("Please provide the password to decrypt the journal entry.")
+        else:
+            entry = read_entry(args.read + ".txt")
+            entry.decrypt_text(args.password)
+            print(f"Entry Text:\n{entry.plaintext}")
     elif args.content is None:
         print(
             "Please provide a content to be stored as the journal entry using the --content option."
