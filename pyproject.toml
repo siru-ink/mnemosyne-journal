@@ -29,6 +29,12 @@ source = "https://codeberg.org/siru/mnemosyne-journal"
 
 [project.scripts]
 siru-mnemosyne = "mnemosyne_journal:cli"
+siru-mnemosyne-gui = "mnemosyne_journal.gui:start_tkinter_gui"
+
+[project.optional-dependencies]
+gui = [
+    "pyside6>=6.10.0",
+]
 
 [dependency-groups]
 dev = [
