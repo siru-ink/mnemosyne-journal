@@ -50,7 +50,9 @@ def load_entry(
     entry_time = datetime.strptime(entry_id, "%b %d %Y - %H:%M:%S")
     entry_name = entry_time.strftime("%Y%m%d%H%M%S.txt")
     entry: JournalEntry = read_entry(entry_name)
-    entry.decrypt_text(password)
+    decrypt_message = entry.decrypt_text(password)
+    if decrypt_message:
+        message_var.set(decrypt_message)
     text_var.set(entry.plaintext)
 
 
@@ -74,6 +76,7 @@ def start_tkinter_gui() -> None:
     tab_manager.add(tab_read, text="Read Existing Entry")
     tab_manager.pack(expand=True, fill="both")
 
+    # Writing Entries Tab
     input_text_helper = ttk.Entry(tab_write)
     input_text = tk.Text(
         input_text_helper,
@@ -107,8 +110,12 @@ def start_tkinter_gui() -> None:
     )
     save_button.grid(column=3, row=2, columnspan=1, sticky="e")
 
+    # Reading Entries Tab
+    journal_entries_label = ttk.Label(tab_read, text="Entries")
+    journal_entries_label.grid(column=0, row=1, padx=10, sticky="e")
+
     journal_entries = ttk.Combobox(tab_read, values=load_possible_entries())
-    journal_entries.grid(column=1, row=0)
+    journal_entries.grid(column=1, row=1)
 
     journal_entry_select_button = ttk.Button(
         tab_read,
@@ -120,20 +127,20 @@ def start_tkinter_gui() -> None:
             message_label_text_open,
         ),
     )
-    journal_entry_select_button.grid(column=2, row=0, padx=10)
+    journal_entry_select_button.grid(column=2, row=1, padx=10)
 
     password_label_open = ttk.Label(tab_read, text="Password")
-    password_label_open.grid(column=0, row=1)
+    password_label_open.grid(column=0, row=2, sticky="e")
 
     password_entry_open = ttk.Entry(tab_read, show="*")
-    password_entry_open.grid(column=1, row=1)
+    password_entry_open.grid(column=1, row=2)
 
-    message_label_text_open = tk.StringVar(value="")
+    message_label_text_open = tk.StringVar(value="No new messages.")
     message_label_open = ttk.Label(tab_read, textvariable=message_label_text_open)
-    message_label_open.grid(column=2, row=1)
+    message_label_open.grid(column=0, row=0, columnspan=3)
 
     entry_text = tk.StringVar(value="")
     journal_entry_box = ttk.Label(tab_read, textvariable=entry_text)
-    journal_entry_box.grid(column=0, row=2, columnspan=3, sticky="w", pady=20)
+    journal_entry_box.grid(column=0, row=3, columnspan=3, sticky="w", pady=20)
 
     root.mainloop()

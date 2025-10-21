@@ -83,7 +83,7 @@ class JournalEntry:
         self.salt = parts[4]
         self.password_hash = parts[5]
 
-    def decrypt_text(self, text_password: str) -> None:
+    def decrypt_text(self, text_password: str) -> str | None:
         password_hasher = argon2.PasswordHasher()
         hashed_password = password_hasher.hash(
             text_password,
@@ -106,7 +106,7 @@ class JournalEntry:
                 self.ciphertext, self.tag
             ).decode("utf-8")
         except ValueError:
-            print("The message was modified or key was incorrect.")
+            return "The message was modified or key was incorrect."
 
 
 def show_license_details() -> None:
