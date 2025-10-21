@@ -3,6 +3,7 @@ import base64
 import pathlib
 from datetime import datetime
 from sys import stderr
+import getpass
 
 import argon2
 from Cryptodome.Cipher import AES
@@ -137,6 +138,45 @@ def read_entry(file_name: str) -> JournalEntry:
         return entry
 
 
+def list_available_journal_entries() -> list[str]:
+    directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
+    file_names = [
+        file_path.stem
+        for file_path in directory_path.iterdir()
+        if file_path.is_file() and file_path.suffix in [".txt", ".text"]
+    ]
+    return file_names
+
+
+def get_user_entry_choice(journal_entries: list[str]) -> str:
+    entry_count = len(journal_entries)
+    print("Please select an entry to view:")
+    for index, entry_name in enumerate(journal_entries, start=1):
+        entry = datetime.strptime(entry_name, "%Y%m%d%H%M%S")
+        print(f"{index}) {entry.strftime('%b %d %Y  %H:%M:%S')}")
+    while True:
+        selection = int(input(f"Please select a number between 1 and {entry_count}: "))
+        if 1 <= selection and entry_count >= selection:
+            break
+    return journal_entries[selection - 1]
+
+
+def get_user_password():
+    prompt = "Please enter the password: "
+    try:
+        return getpass.getpass(prompt)
+    except getpass.GetPassWarning:
+        print(
+            "[Warning] Could not control echo behavior for password entry.",
+            file=stderr,
+        )
+        return input(prompt)
+
+
+def test():
+    print(get_user_entry_choice(list_available_journal_entries()))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -164,9 +204,15 @@ def main() -> None:
         "-p", "--password", help="The password used for encryption/decryption."
     )
     parser.add_argument(
+        "-o",
+        "--open",
+        help="Opens up a specific journal entry for reading given the entry timestamp in the YYYYMMDDHHMMSS format.",
+    )
+    parser.add_argument(
         "-r",
         "--read",
-        help="Opens up a specific journal entry for reading given the entry timestamp in the YYYYMMDDHHMMSS format.",
+        help="Display a list of all journal entries and then select one for viewing.",
+        action="store_true",
     )
     args = parser.parse_args()
     if args.version:
@@ -175,13 +221,19 @@ def main() -> None:
         show_license_details()
     elif args.show_copying:
         show_copying()
-    elif args.read is not None:
+    elif args.open is not None:
         if args.password is None:
-            print("Please provide the password to decrypt the journal entry.")
-        else:
-            entry = read_entry(args.read + ".txt")
-            entry.decrypt_text(args.password)
-            print(f"Entry Text:\n{entry.plaintext}")
+            args.password = get_user_password()
+        entry = read_entry(args.open + ".txt")
+        entry.decrypt_text(args.password)
+        print(f"Entry Text:\n{entry.plaintext}")
+    elif args.read:
+        entry_id = get_user_entry_choice(list_available_journal_entries())
+        entry = read_entry(entry_id + ".txt")
+        if args.password is None:
+            args.password = get_user_password()
+        entry.decrypt_text(args.password)
+        print(f"Entry Text:\n{entry.plaintext}")
     elif args.content is None:
         print(
             "Please provide a content to be stored as the journal entry using the --content option."
