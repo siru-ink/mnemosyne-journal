@@ -5,8 +5,8 @@ description = "A simple encrypted journaling application that is named after the
 readme = "README.md"
 requires-python = ">=3.13"
 license = "GPL-3.0-or-later"
-authors = [{ name = "siru", email = "main@codessh.de" }]
-maintainers = [{ name = "siru", email = "main@codessh.de" }]
+authors = [{ name = "siru", email = "siru@codessh.de" }]
+maintainers = [{ name = "siru", email = "siru@codessh.de" }]
 keywords = ["journaling"]
 classifiers = [
   "Development Status :: 1 - Planning",
