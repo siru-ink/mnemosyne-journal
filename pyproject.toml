@@ -28,7 +28,7 @@ issues = "https://codeberg.org/siru/mnemosyne-journal/issues"
 source = "https://codeberg.org/siru/mnemosyne-journal"
 
 [project.scripts]
-siru-mnemosyne = "mnemosyne_journal:main"
+siru-mnemosyne = "mnemosyne_journal:cli"
 
 [dependency-groups]
 dev = [

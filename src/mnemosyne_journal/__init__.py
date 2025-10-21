@@ -173,11 +173,7 @@ def get_user_password():
         return input(prompt)
 
 
-def test():
-    print(get_user_entry_choice(list_available_journal_entries()))
-
-
-def main() -> None:
+def cli() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "-v",
