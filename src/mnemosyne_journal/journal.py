@@ -10,11 +10,17 @@ import argon2
 from sys import stderr
 
 
+class JournalEntryDecryptionException(Exception):
+    pass
+
+
 class JournalEntry:
     """
     Structure to contain all the information necessary for the encryption/decryption of a single
     journal entry.
     """
+
+    _default_storage_location = pathlib.Path().home() / ".mnemosyne" / "entries"
 
     def __init__(self, plaintext: str = ""):
         """
@@ -167,13 +173,13 @@ class JournalEntry:
             entry.ciphertext = base64.b64decode(content[6].split("$")[1])
             return entry
 
-
-def list_available_journal_entries() -> list[str]:
-    """Returns a list of the file name stems (no suffix) of all the journal entries located in the default storage location at `<[user-home|~]/.mnemosyne/entries/>`. This method ignores non `txt|text` files."""
-    directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
-    file_names = [
-        file_path.stem
-        for file_path in directory_path.iterdir()
-        if file_path.is_file() and file_path.suffix in [".txt", ".text"]
-    ]
-    return file_names
+    @staticmethod
+    def list_stored_journal_entries() -> list[str]:
+        """Returns a list of the file name stems (no suffix) of all the journal entries located in the default storage location at `<[user-home|~]/.mnemosyne/entries/>`. This method ignores non `txt|text` files."""
+        directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
+        file_names = [
+            file_path.stem
+            for file_path in directory_path.iterdir()
+            if file_path.is_file() and file_path.suffix in [".txt", ".text"]
+        ]
+        return file_names
