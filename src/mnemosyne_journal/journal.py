@@ -10,10 +10,6 @@ import argon2
 from sys import stderr
 
 
-class JournalEntryDecryptionException(Exception):
-    pass
-
-
 class JournalEntry:
     """
     Structure to contain all the information necessary for the encryption/decryption of a single
@@ -122,7 +118,7 @@ class JournalEntry:
         self.salt = parts[4]
         self.password_hash = parts[5]
 
-    def decrypt_text(self, text_password: str) -> str | None:
+    def decrypt_text(self, text_password: str) -> bool:
         """
         [DEPRECATED] needs reimplementation
 
