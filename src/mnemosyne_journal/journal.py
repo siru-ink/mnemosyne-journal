@@ -146,3 +146,34 @@ class JournalEntry:
             ).decode("utf-8")
         except ValueError:
             return "The message was modified or key was incorrect."
+
+    @staticmethod
+    def read_entry(
+        file_name: str,
+    ):  # TODO Add type with Python3.14 (See https://stackoverflow.com/questions/33533148/)
+        """Using the default storage location at `<[user-home|~]/.mnemosyne/entries/>` looks for the entry using the given filename. If no entry can be found this method returns `None` otherwise it will return an instance of JournalEntry with the contents of the save file."""
+        directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
+        file_path = directory_path / file_name
+        with open(file_path, "r") as my_file:
+            data = my_file.read()
+            content = data.split("\n")
+            entry = JournalEntry()
+            entry.nonce = base64.b64decode(content[0].split("$")[1])
+            entry.tag = base64.b64decode(content[1].split("$")[1])
+            entry.argon_type = content[2].split("$")[1]
+            entry.argon_version = content[3].split("$")[1]
+            entry.argon_params = content[4].split("$")[1]
+            entry.salt = content[5].split("$")[1]
+            entry.ciphertext = base64.b64decode(content[6].split("$")[1])
+            return entry
+
+
+def list_available_journal_entries() -> list[str]:
+    """Returns a list of the file name stems (no suffix) of all the journal entries located in the default storage location at `<[user-home|~]/.mnemosyne/entries/>`. This method ignores non `txt|text` files."""
+    directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
+    file_names = [
+        file_path.stem
+        for file_path in directory_path.iterdir()
+        if file_path.is_file() and file_path.suffix in [".txt", ".text"]
+    ]
+    return file_names
