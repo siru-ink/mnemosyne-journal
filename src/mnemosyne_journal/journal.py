@@ -1,0 +1,148 @@
+"""
+Classes and methods related to individual journal entries.
+"""
+
+import base64
+from Cryptodome.Cipher import AES
+import pathlib
+from datetime import datetime
+import argon2
+from sys import stderr
+
+
+class JournalEntry:
+    """
+    Structure to contain all the information necessary for the encryption/decryption of a single
+    journal entry.
+    """
+
+    def __init__(self, plaintext: str = ""):
+        """
+        Create a new journal entry. Initialized with only the plain text of the journal entry or an
+        empty string if no starting content was provided. No encrypted version present yet until
+        the encryption method of this class is called.
+        """
+        self.plaintext: str = plaintext
+        """The journal entry in un-encrypted plaintext human readable format."""
+        self.ciphertext: bytes = None
+        """The journal entry in encrypted ssafely storable format."""
+        self.nonce: bytes = None
+        """The nonce used in creating the encrypted version of the journal entry's content."""
+        self.tag: bytes = None
+        """The message authentication tag generated as part of the encryption process."""
+        self.argon_type: str = None
+        """The type of the argon2 password hashing algorithm used in the encryption process."""
+        self.argon_version: str = None
+        """The argon2-cffi version used for the password hashing."""
+        self.argon_params: str = None
+        """The parameters used for the argon2 hashing to make the hashing reproducible."""
+        self.salt: str = None
+        """The salt used for the argon2 password hashing."""
+        self.password_hash: str = None
+        """The argon2 computed hash of the user provided password."""
+
+    def __str__(self):
+        """Returns a user readable presentation of the journal entry."""
+        # TODO nicen up this method and implement creat_storage_representation
+        return (
+            f"Nonce: {repr(self.nonce)}\n"
+            + f"Tag: {repr(self.tag)}\n"
+            + f"Argon Type: {self.argon_type}\n"
+            + f"Argon Version: {self.argon_version}\n"
+            + f"Argon Params: {self.argon_params}\n"
+            + f"Salt: {self.salt}"
+        )
+
+    def create_storage_representation(self) -> str:
+        """Returns a string representation of all the encrypted/encryption information attached to
+        this string that can be used for long term storage outside of the running application."""
+        # TODO implement
+        return ""
+
+    def encrypt_text(self) -> None:
+        """
+        Takes the `.plaintext` & `.password_hash` attributes of this object and encrypt the journal text using aes256 bit open codebook mode. Stores the result of the encryption in the `.ciphertext` attribute, as well as the cipher nonce (in `.nonce`) and the message authentication tag (in `.tag`).
+        """
+        # Convert the password hash into binary representation
+        # More info on padding: <https://stackoverflow.com/questions/2941995/>
+        password_hash_binary = base64.b64decode(
+            self.password_hash + "=" * (-len(self.password_hash) % 4)
+        )
+        # Create an AES cipher object
+        cipher = AES.new(password_hash_binary, AES.MODE_OCB)
+        assert len(cipher.nonce) == 15
+        self.nonce = cipher.nonce
+        # Convert plaintext into binary representation
+        data = self.plaintext.encode("utf-8")
+        # Encrypt
+        ciphertext, tag = cipher.encrypt_and_digest(data)
+        # Save
+        self.ciphertext = ciphertext
+        self.tag = tag
+
+    def write_entry(self) -> None:
+        """
+        Takes the encryption parameters as well as the ciphertext of this object and stores them in the default mnemosyne storage directory under `<[user-home|~]>/.mnemosyne/entries/<datetime>.txt`. The parameters being stored in the file are (in this order): nonce, mac tag, argon2 type, argon2 version, argon2 params, argon2 salt, ciphertext. (Each parameter is prefixed by `<param-name>$<content>`.)
+        """
+        # The default storage directory for the information from this app
+        directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
+        # Make sure that the base directories actually exist
+        directory_path.mkdir(parents=True, exist_ok=True)
+        # The path to the current new journal entry file
+        file_path = directory_path / datetime.now().strftime("%Y%m%d%H%M%S.txt")
+        with open(file_path, "w") as my_file:
+            nonceb64 = base64.b64encode(self.nonce).decode("utf-8")
+            my_file.write("Nonce$" + nonceb64 + "\n")
+            tagb64 = base64.b64encode(self.tag).decode("utf-8")
+            my_file.write("Tag$" + tagb64 + "\n")
+            my_file.write("Argon Type$" + self.argon_type + "\n")
+            my_file.write("Argon Version$" + self.argon_version + "\n")
+            my_file.write("Argon Params$" + self.argon_params + "\n")
+            my_file.write("Argon Salt$" + self.salt + "\n")
+            ciphertextb64 = base64.b64encode(self.ciphertext).decode("utf-8")
+            my_file.write("Ciphertext$" + ciphertextb64 + "\n")
+
+    def get_encryption_key(self, text_password: str) -> None:
+        """
+        Given a text password of arbitrary length, creates an Argon2 256-bit hash to use for encryption and stores this in the `.password_hash` object attribute.
+        """
+        # TODO implement a check for too short passwords (maybe throw an error?)
+        password_hasher = argon2.PasswordHasher()
+        hashed = password_hasher.hash(text_password)
+        parts = hashed.split("$")  # index starts at 1 due to leading $ character
+        self.argon_type = parts[1]
+        self.argon_version = parts[2]
+        self.argon_params = parts[3]
+        self.salt = parts[4]
+        self.password_hash = parts[5]
+
+    def decrypt_text(self, text_password: str) -> str | None:
+        """
+        [DEPRECATED] needs reimplementation
+
+        Given a text password attempts to decrypt this journal entry from the ciphertext stored in this object and stores the result in the `.plaintext` attribute or returns an error string if decryption failed.
+        """
+        # TODO make better API (singular return type, throw error if something goes wrong)
+        password_hasher = argon2.PasswordHasher()
+        hashed_password = password_hasher.hash(
+            text_password,
+            salt=base64.b64decode(self.salt + "=" * (-len(self.salt[-1]) % 4)),
+        )
+        parts = hashed_password.split("$")
+        if (
+            self.argon_type != parts[1]
+            or self.argon_version != parts[2]
+            or self.argon_params != parts[3]
+        ):
+            print(
+                "The argon2 version seems to no longer match the one used to encrypt this text.",
+                file=stderr,
+            )
+        password_hash_binary = base64.b64decode(parts[-1] + "=" * (-len(parts[-1]) % 4))
+        cipher = AES.new(password_hash_binary, mode=AES.MODE_OCB, nonce=self.nonce)
+        try:
+            self.plaintext = cipher.decrypt_and_verify(
+                self.ciphertext, self.tag
+            ).decode("utf-8")
+        except ValueError:
+            return "The message was modified or key was incorrect."
