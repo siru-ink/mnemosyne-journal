@@ -106,19 +106,19 @@ class JournalEntry:
             ciphertextb64 = base64.b64encode(self.ciphertext).decode("utf-8")
             my_file.write("Ciphertext$" + ciphertextb64 + "\n")
 
-    def get_encryption_key(self, text_password: str) -> None:
-        """
-        Given a text password of arbitrary length, creates an Argon2 256-bit hash to use for encryption and stores this in the `.password_hash` object attribute.
-        """
-        # TODO implement a check for too short passwords (maybe throw an error?)
-        password_hasher = argon2.PasswordHasher()
-        hashed = password_hasher.hash(text_password)
-        parts = hashed.split("$")  # index starts at 1 due to leading $ character
-        self.argon_type = parts[1]
-        self.argon_version = parts[2]
-        self.argon_params = parts[3]
-        self.salt = parts[4]
-        self.password_hash = parts[5]
+    # def get_encryption_key(self, text_password: str) -> None:
+    #     """
+    #     Given a text password of arbitrary length, creates an Argon2 256-bit hash to use for encryption and stores this in the `.password_hash` object attribute.
+    #     """
+    #     # TODO implement a check for too short passwords (maybe throw an error?)
+    #     password_hasher = argon2.PasswordHasher()
+    #     hashed = password_hasher.hash(text_password)
+    #     parts = hashed.split("$")  # index starts at 1 due to leading $ character
+    #     self.argon_type = parts[1]
+    #     self.argon_version = parts[2]
+    #     self.argon_params = parts[3]
+    #     self.salt = parts[4]
+    #     self.password_hash = parts[5]
 
     def make_encryption_key(self, password: str) -> bool:
         """
