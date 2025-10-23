@@ -120,6 +120,34 @@ class JournalEntry:
         self.salt = parts[4]
         self.password_hash = parts[5]
 
+    def make_encryption_key(self, password: str) -> bool:
+        """
+        Uses the Argon2 hashing algorithm to hash the given text password into a 256bit hash that can be used as an encryption key. Exits with True if hashing succeeds, or gracefully exists with False if a hashing error occured. If a hashing error occurred, an error message will be logged into `.log_messages`.
+        """
+        # Hash the given text password
+        argon2_helper = argon2.PasswordHasher()
+        try:
+            argon2_hash = argon2_helper.hash(password)
+        except argon2.exceptions.HashingError:
+            # Exit gracefully if a hashing error occured (e.g. time or memory constraints)
+            error_message = f"Argon2 hashing failed for password <{password}>."
+            self.log_messages.append(error_message)
+            print(error_message, file=stderr)
+            return False
+
+        # Split the Argon2 return into its components
+        _, type, version, params, salt, password_hash = argon2_hash.split("$")
+
+        # Store the components as part of this object
+        self.argon_type = type
+        self.argon_version = version
+        self.argon_params = params
+        self.salt = salt
+        self.password_hash = password_hash
+
+        # Return if all went well
+        return True  # Password hashing succesful
+
     def decrypt(self, password: str) -> bool:
         """
         Takes the object attributes `.plaintext`, `.password`, `.ciphertext`, `.nonce`, and `.salt` to try to attempt decrypting and verifying the integrity of the journal entry. If any of the attributes are missing in this object, it will gracefully return False and log a new error message in the `.log_messages` attribute of this object. If the decryption fails (either due to incorrect MAC or incorrect password), it will log a new error message in the `.log_messages` attribute and gracefully return False. If decryption succeeds, the decrypted context will be set to the `.plaintext` attribute and the method will return True.
