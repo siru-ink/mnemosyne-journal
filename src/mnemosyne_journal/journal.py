@@ -122,15 +122,21 @@ class JournalEntry:
 
     def make_encryption_key(self, password: str) -> bool:
         """
-        Uses the Argon2 hashing algorithm to hash the given text password into a 256bit hash that can be used as an encryption key. Exits with True if hashing succeeds, or gracefully exists with False if a hashing error occured. If a hashing error occurred, an error message will be logged into `.log_messages`.
+        Uses the Argon2 hashing algorithm to hash the given text password into a 256bit hash that can be used as an encryption key, and on success stores the hash and parameters into this JournalEntry object. Exits with True if hashing succeeds, or gracefully exists with False if a hashing error occured. If a hashing error occurred, an error message will be logged into `.log_messages`. Providing an empty string as password will lead to a hashing error.
         """
+        if not password:
+            error_message = "[ERROR] No password provided to make_encryption_key fn."
+            self.log_messages.append(error_message)
+            print(error_message, file=stderr)
+            return False
+
         # Hash the given text password
         argon2_helper = argon2.PasswordHasher()
         try:
             argon2_hash = argon2_helper.hash(password)
         except argon2.exceptions.HashingError:
             # Exit gracefully if a hashing error occured (e.g. time or memory constraints)
-            error_message = f"Argon2 hashing failed for password <{password}>."
+            error_message = f"[ERROR] Argon2 hashing failed for password <{password}>."
             self.log_messages.append(error_message)
             print(error_message, file=stderr)
             return False
