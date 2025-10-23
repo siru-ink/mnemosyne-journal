@@ -125,7 +125,7 @@ class JournalEntry:
         Takes the object attributes `.plaintext`, `.password`, `.ciphertext`, `.nonce`, and `.salt` to try to attempt decrypting and verifying the integrity of the journal entry. If any of the attributes are missing in this object, it will gracefully return False and log a new error message in the `.log_messages` attribute of this object. If the decryption fails (either due to incorrect MAC or incorrect password), it will log a new error message in the `.log_messages` attribute and gracefully return False. If decryption succeeds, the decrypted context will be set to the `.plaintext` attribute and the method will return True.
         """
         # If .plaintext has contents already
-        if not self.plaintext:
+        if self.plaintext:
             error_message = f"[ERROR] This JournalEntry object {id(self)} already has decrypted contents."
             self.log_messages.append(error_message)
             print(error_message, file=stderr)
@@ -161,7 +161,7 @@ class JournalEntry:
             error_message = (
                 f"[ERROR] No salt present in this JournalEntry object {id(self)}"
             )
-            self.log_messsages.append(error_message)
+            self.log_messages.append(error_message)
             print(error_message, file=stderr)
             return False
 

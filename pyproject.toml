@@ -39,6 +39,7 @@ gui = [
 [dependency-groups]
 dev = [
   "pdoc>=15.0.4",
+  "pytest>=8.4.2",
   "ruff>=0.14.1",
   "tombi>=0.6.34",
   "ty>=0.0.1a23",
