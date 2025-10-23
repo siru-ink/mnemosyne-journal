@@ -42,6 +42,8 @@ class JournalEntry:
         """The salt used for the argon2 password hashing."""
         self.password_hash: str = None
         """The argon2 computed hash of the user provided password."""
+        self.log_messages: list[str] = []
+        """List of error messages that have been caused by this object"""
 
     def __str__(self):
         """Returns a user readable presentation of the journal entry."""
@@ -118,7 +120,79 @@ class JournalEntry:
         self.salt = parts[4]
         self.password_hash = parts[5]
 
-    def decrypt_text(self, text_password: str) -> bool:
+    def decrypt(self, password: str) -> bool:
+        """
+        Takes the object attributes `.plaintext`, `.password`, `.ciphertext`, `.nonce`, and `.salt` to try to attempt decrypting and verifying the integrity of the journal entry. If any of the attributes are missing in this object, it will gracefully return False and log a new error message in the `.log_messages` attribute of this object. If the decryption fails (either due to incorrect MAC or incorrect password), it will log a new error message in the `.log_messages` attribute and gracefully return False. If decryption succeeds, the decrypted context will be set to the `.plaintext` attribute and the method will return True.
+        """
+        # If .plaintext has contents already
+        if not self.plaintext:
+            error_message = f"[ERROR] This JournalEntry object {id(self)} already has decrypted contents."
+            self.log_messages.append(error_message)
+            print(error_message, file=stderr)
+            return False
+
+        # Empty/Non-existant password string
+        if not password:
+            error_message = "[ERROR] No password str was provided to decrypt fn."
+            self.log_messages.append(error_message)
+            print(error_message, file=stderr)
+            return False
+
+        # Empty/Non-existant .ciphertext (--> nothing to decrypt)
+        if not self.ciphertext:
+            error_message = (
+                f"[ERROR] No ciphertext present in this JournalEntry object {id(self)}"
+            )
+            self.log_messages.append(error_message)
+            print(error_message, file=stderr)
+            return False
+
+        # Non-existent nonce (--> no decryption possible)
+        if not self.nonce:
+            error_message = (
+                f"[ERROR] No nonce present in this JournalEntry object {id(self)}"
+            )
+            self.log_messages.append(error_message)
+            print(error_message, file=stderr)
+            return False
+
+        # Non-existent salt (--> no decryption possible)
+        if not self.salt:
+            error_message = (
+                f"[ERROR] No salt present in this JournalEntry object {id(self)}"
+            )
+            self.log_messsages.append(error_message)
+            print(error_message, file=stderr)
+            return False
+
+        # Get password hash using Argon2
+        argon2_helper = argon2.PasswordHasher()
+        password_hash = argon2_helper.hash(
+            password, salt=base64.b64decode(self.salt + "=" * (-len(self.salt) % 4))
+        ).split("$")[-1]
+
+        # APIQ
+        #  Q: Should this method also check whether the Argon2 version & other params are still the same as the ones that were originally used for encryption?
+        #  Q: How should it handle if there are no Argon2 params present in the object? A hard fail seems incorrect in this case, as decryption might still be possible anyway.
+
+        # Decrypt & Verify the ciphertext
+        password_bytes = base64.b64decode(
+            password_hash + "=" * (-len(password_hash) % 4)
+        )
+        cipher = AES.new(password_bytes, mode=AES.MODE_OCB, nonce=self.nonce)
+        try:
+            self.plaintext = cipher.decrypt_and_verify(
+                self.ciphertext, self.tag
+            ).decode("utf-8")
+        except ValueError:
+            error_message = f"[ERROR] Decryption of JournalEntry {id(self)} failed. Either wrong key or ciphertext was modified."
+            self.log_messages.append(error_message)
+            print(error_message, file=stderr)
+            return False
+
+        return True  # Decryption was successful
+
+    def decrypt_text(self, text_password: str) -> str | None:
         """
         [DEPRECATED] needs reimplementation
 
