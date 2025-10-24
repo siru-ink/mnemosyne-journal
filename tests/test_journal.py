@@ -142,3 +142,28 @@ class TestJournalEntryCreateStorageRepresentation:
         representation = sample_entry.create_storage_representation()
         expectation = ""
         assert representation == expectation
+
+
+class TestJournalEntryStoreJournalEntry:
+    @pytest.fixture
+    def sample_entry(self):
+        obj = JournalEntry("Hello, world!")
+        obj.make_encryption_key("password")
+        obj.encrypt_text()
+        yield obj
+
+    def test_failed_representation_save(self, sample_entry):
+        sample_entry.ciphertext = None
+        assert not sample_entry.store_journal_entry()
+
+    def test_correct_save(self, sample_entry, tmp_path):
+        sample_entry.ciphertext = b"hello"
+        sample_entry.nonce = b"hello"
+        sample_entry.tag = b"hello"
+        sample_entry.salt = "hello"
+        expectation = sample_entry.create_storage_representation()
+        print(expectation)
+        sample_entry.store_journal_entry(tmp_path, "test.txt")
+        my_file = tmp_path / "test.txt"
+        assert my_file.read_text(encoding="utf-8") == expectation
+        assert expectation
