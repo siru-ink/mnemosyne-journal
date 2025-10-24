@@ -20,3 +20,6 @@ uv.lock
 
 # Git
 .gitmessage
+
+# pytest temporary directory
+pytesttmp/
