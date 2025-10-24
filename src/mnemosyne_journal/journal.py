@@ -317,12 +317,17 @@ class JournalEntry:
             return None
 
     @staticmethod
-    def list_stored_journal_entries() -> list[str]:
-        """Returns a list of the file name stems (no suffix) of all the journal entries located in the default storage location at `<[user-home|~]/.mnemosyne/entries/>`. This method ignores non `txt|text` files."""
-        directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
-        file_names = [
+    def list_stored_journal_entries(directory_path: pathlib.Path | None) -> list[str]:
+        """
+        Returns a list of the file name stems (no suffix) of all the journal entries (text files) located in the default storage location at `<[user-home|~]/.mnemosyne/entries/>` or the provided directory path. This method ignores non `txt|text` files.
+        """
+        # Default to default storage directory if no path provided
+        if not directory_path:
+            directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
+
+        # List the stems (no suffix) of all text files in this directory
+        return [
             file_path.stem
             for file_path in directory_path.iterdir()
             if file_path.is_file() and file_path.suffix in [".txt", ".text"]
         ]
-        return file_names
