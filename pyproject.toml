@@ -31,14 +31,10 @@ source = "https://codeberg.org/siru/mnemosyne-journal"
 siru-mnemosyne = "mnemosyne_journal:cli"
 siru-mnemosyne-gui = "mnemosyne_journal.gui:start_tkinter_gui"
 
-[project.optional-dependencies]
-gui = [
-    "pyside6>=6.10.0",
-]
-
 [dependency-groups]
 dev = [
   "pdoc>=15.0.4",
+  "pyinstaller>=6.16.0",
   "pytest>=8.4.2",
   "ruff>=0.14.1",
   "tombi>=0.6.34",
