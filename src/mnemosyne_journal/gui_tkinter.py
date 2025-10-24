@@ -37,7 +37,7 @@ def save_entry(
 
     # TODO fix this - this seems bad, but I can't think of a better way to reflect the new saved
     #      entry for reading purposes
-    journal_entries.configure(values=load_possible_entries())
+    journal_entries.configure(values=list_available_journal_entries())
 
 
 def load_entry(
@@ -55,7 +55,7 @@ def load_entry(
     entry_time = datetime.strptime(entry_id, "%b %d %Y - %H:%M:%S")
     entry_name = entry_time.strftime("%Y%m%d%H%M%S.txt")
     entry: JournalEntry = JournalEntry.load_saved_journal_entry(entry_name)
-    decrypt_message = entry.decrypt_text(password)
+    decrypt_message = entry.decrypt(password)
     if decrypt_message:
         message_var.set(decrypt_message)
     text_var.set(entry.plaintext)
@@ -81,6 +81,7 @@ def list_available_journal_entries(
     raw_entry_names: list[str] = JournalEntry.list_stored_journal_entries(
         directory_path
     )
+    print(type(raw_entry_names))
 
     # Check to make sure there are any journal entries
     if not len(raw_entry_names):
@@ -145,7 +146,7 @@ def start_tkinter_gui() -> None:
     journal_entries_label = ttk.Label(tab_read, text="Entries")
     journal_entries_label.grid(column=0, row=1, padx=10, sticky="e")
 
-    journal_entries = ttk.Combobox(tab_read, values=load_possible_entries())
+    journal_entries = ttk.Combobox(tab_read, values=list_available_journal_entries())
     journal_entries.grid(column=1, row=1)
 
     journal_entry_select_button = ttk.Button(
