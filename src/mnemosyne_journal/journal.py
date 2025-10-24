@@ -132,7 +132,7 @@ class JournalEntry:
         self, directory_path: pathlib.Path | None = None, file_name: str = ""
     ) -> bool:
         """
-        Using the `create_storage_representation` method stores a representation of this object in the default storage location of `<[user-home|~]>/.mnemosyne/entries/<datetime>.txt`, where `<datetime> is the current date and time of storage. The format of the representation can be found in the documentation for `create_Storage_representation`.
+        Using the `create_storage_representation` method stores a representation of this object either in the provided path and file name, or in the default storage location of `<[user-home|~]>/.mnemosyne/entries/<datetime>.txt`, where `<datetime> is the current date and time of storage. The format of the representation can be found in the documentation for `create_Storage_representation`. If storage succeeds, a value of true is returned, if storage fails (due to inability to create a representaiton, or file IO issues) a value of false is returned.
         """
         # APIQ How does this app handle the computers timezone changing?
 
