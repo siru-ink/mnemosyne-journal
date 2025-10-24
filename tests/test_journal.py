@@ -167,3 +167,22 @@ class TestJournalEntryStoreJournalEntry:
         my_file = tmp_path / "test.txt"
         assert my_file.read_text(encoding="utf-8") == expectation
         assert expectation
+
+
+class TestJournalEntryLoadSavedJournalEntry:
+    def test_invalid_file_name(self, tmp_path):
+        assert not JournalEntry.load_saved_journal_entry("test.txt", tmp_path)
+
+    def test_valid_save_file(self, tmp_path):
+        my_file = tmp_path / "test.txt"
+        my_file.write_text(
+            "Nonce$aGVsbG8=\nTag$aGVsbG8=\nArgon Type$argon2id\nArgon Version$v=19\nArgon Params$m=65536,t=3,p=4\nArgon Salt$hello\nCiphertext$aGVsbG8="
+        )
+        sample_entry = JournalEntry.load_saved_journal_entry("test.txt", tmp_path)
+        assert sample_entry
+        assert sample_entry.salt == "hello"
+
+    def test_invalid_save_file(self, tmp_path):
+        my_file = tmp_path / "test.txt"
+        my_file.write_text("This is an ivalid save file.")
+        assert not JournalEntry.load_saved_journal_entry("test.txt", tmp_path)
