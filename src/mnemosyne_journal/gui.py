@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk
 from datetime import datetime
 
-from mnemosyne_journal import JournalEntry, list_available_journal_entries, read_entry
+from mnemosyne_journal.journal import JournalEntry
 
 
 def save_entry(
@@ -23,9 +23,9 @@ def save_entry(
         return
 
     entry = JournalEntry(plaintext)
-    entry.get_encryption_key(password)
+    entry.make_encryption_key(password)
     entry.encrypt_text()
-    entry.write_entry()
+    entry.store_journal_entry()
     return_message.set("Journal entry was saved.")
     input_text.delete("1.0", tk.END)
     password_field.delete(0, tk.END)
@@ -49,7 +49,7 @@ def load_entry(
 
     entry_time = datetime.strptime(entry_id, "%b %d %Y - %H:%M:%S")
     entry_name = entry_time.strftime("%Y%m%d%H%M%S.txt")
-    entry: JournalEntry = read_entry(entry_name)
+    entry: JournalEntry = JournalEntry.load_saved_journal_entry(entry_name)
     decrypt_message = entry.decrypt_text(password)
     if decrypt_message:
         message_var.set(decrypt_message)
@@ -57,7 +57,7 @@ def load_entry(
 
 
 def load_possible_entries() -> list[str]:
-    raw_entries = list_available_journal_entries()
+    raw_entries = JournalEntry.list_stored_journal_entries()
     formatted_entries: list[str] = []
     for index, entry_name in enumerate(raw_entries, start=1):
         entry: datetime = datetime.strptime(entry_name, "%Y%m%d%H%M%S")
