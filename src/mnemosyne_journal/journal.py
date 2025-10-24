@@ -81,7 +81,16 @@ class JournalEntry:
         Ciphertext$...\n
         ```
         with each of the entries (the ...) being base64 encoded.
+
+        If this method is called before the journal entry was encrypted it will return an empty string and log an error message in `.log_messages`.
         """
+        # Log an error if there is no ciphertext, and thus this entry is not ready to be stored
+        if not self.ciphertext:
+            error_message = f"[ERROR] JournalEntry {id(self)} tried to be stored before being encrypted."
+            self.log_messages.append(error_message)
+            print(error_message, file=stderr)
+            return ""
+
         # Convert the bytes type attributes to base64 utf-8 text
         nonce_b64: str = base64.b64encode(self.nonce).decode("utf-8")
         tag_b64: str = base64.b64encode(self.tag).decode("utf-8")
