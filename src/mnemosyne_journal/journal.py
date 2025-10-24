@@ -150,20 +150,6 @@ class JournalEntry:
             ciphertextb64 = base64.b64encode(self.ciphertext).decode("utf-8")
             my_file.write("Ciphertext$" + ciphertextb64 + "\n")
 
-    # def get_encryption_key(self, text_password: str) -> None:
-    #     """
-    #     Given a text password of arbitrary length, creates an Argon2 256-bit hash to use for encryption and stores this in the `.password_hash` object attribute.
-    #     """
-    #     # TODO implement a check for too short passwords (maybe throw an error?)
-    #     password_hasher = argon2.PasswordHasher()
-    #     hashed = password_hasher.hash(text_password)
-    #     parts = hashed.split("$")  # index starts at 1 due to leading $ character
-    #     self.argon_type = parts[1]
-    #     self.argon_version = parts[2]
-    #     self.argon_params = parts[3]
-    #     self.salt = parts[4]
-    #     self.password_hash = parts[5]
-
     def make_encryption_key(self, password: str) -> bool:
         """
         Uses the Argon2 hashing algorithm to hash the given text password into a 256bit hash that can be used as an encryption key, and on success stores the hash and parameters into this JournalEntry object. Exits with True if hashing succeeds, or gracefully exists with False if a hashing error occured. If a hashing error occurred, an error message will be logged into `.log_messages`. Providing an empty string as password will lead to a hashing error.
@@ -269,37 +255,6 @@ class JournalEntry:
             return False
 
         return True  # Decryption was successful
-
-    # def decrypt_text(self, text_password: str) -> str | None:
-    #     """
-    #     [DEPRECATED] needs reimplementation
-
-    #     Given a text password attempts to decrypt this journal entry from the ciphertext stored in this object and stores the result in the `.plaintext` attribute or returns an error string if decryption failed.
-    #     """
-    #     # TODO make better API (singular return type, throw error if something goes wrong)
-    #     password_hasher = argon2.PasswordHasher()
-    #     hashed_password = password_hasher.hash(
-    #         text_password,
-    #         salt=base64.b64decode(self.salt + "=" * (-len(self.salt[-1]) % 4)),
-    #     )
-    #     parts = hashed_password.split("$")
-    #     if (
-    #         self.argon_type != parts[1]
-    #         or self.argon_version != parts[2]
-    #         or self.argon_params != parts[3]
-    #     ):
-    #         print(
-    #             "The argon2 version seems to no longer match the one used to encrypt this text.",
-    #             file=stderr,
-    #         )
-    #     password_hash_binary = base64.b64decode(parts[-1] + "=" * (-len(parts[-1]) % 4))
-    #     cipher = AES.new(password_hash_binary, mode=AES.MODE_OCB, nonce=self.nonce)
-    #     try:
-    #         self.plaintext = cipher.decrypt_and_verify(
-    #             self.ciphertext, self.tag
-    #         ).decode("utf-8")
-    #     except ValueError:
-    #         return "The message was modified or key was incorrect."
 
     @staticmethod
     def read_entry(
