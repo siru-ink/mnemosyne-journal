@@ -59,9 +59,33 @@ class JournalEntry:
 
     def create_storage_representation(self) -> str:
         """Returns a string representation of all the encrypted/encryption information attached to
-        this string that can be used for long term storage outside of the running application."""
-        # TODO implement
-        return ""
+        this string that can be used for long term storage outside of the running application. The format is as follows:
+        ```
+        Nonce$...\n
+        Tag$...\n
+        Argon Type$...\n
+        Argon Version$...\n
+        Argon Params$...\n
+        Argon Salt$...\n
+        Ciphertext$...\n
+        ```
+        with each of the entries (the ...) being base64 encoded.
+        """
+        # Convert the bytes type attributes to base64 utf-8 text
+        nonce_b64: str = base64.b64encode(self.nonce).decode("utf-8")
+        tag_b64: str = base64.b64encode(self.tag).decode("utf-8")
+        ciphertext_b64: str = base64.b64encode(self.ciphertext).decode("utf-8")
+
+        # Return everything required to be long term stored for the decryption of this journal entry
+        return (
+            f"Nonce${nonce_b64}\n"
+            + f"Tag${tag_b64}\n"
+            + f"Argon Type${self.argon_type}\n"
+            + f"Argon Version${self.argon_version}\n"
+            + f"Argon Params${self.argon_params}\n"
+            + f"Argon Salt${self.salt}\n"
+            + f"Ciphertext${ciphertext_b64}\n"
+        )
 
     def encrypt_text(self) -> None:
         """
