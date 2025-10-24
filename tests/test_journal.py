@@ -162,7 +162,6 @@ class TestJournalEntryStoreJournalEntry:
         sample_entry.tag = b"hello"
         sample_entry.salt = "hello"
         expectation = sample_entry.create_storage_representation()
-        print(expectation)
         sample_entry.store_journal_entry(tmp_path, "test.txt")
         my_file = tmp_path / "test.txt"
         assert my_file.read_text(encoding="utf-8") == expectation
