@@ -46,16 +46,27 @@ class JournalEntry:
         """List of error messages that have been caused by this object"""
 
     def __str__(self):
-        """Returns a user readable presentation of the journal entry."""
-        # TODO nicen up this method and implement creat_storage_representation
-        return (
-            f"Nonce: {repr(self.nonce)}\n"
-            + f"Tag: {repr(self.tag)}\n"
-            + f"Argon Type: {self.argon_type}\n"
-            + f"Argon Version: {self.argon_version}\n"
-            + f"Argon Params: {self.argon_params}\n"
-            + f"Salt: {self.salt}"
+        """Returns a user readable presentation of the journal entry. If neither a ciphertext nor a plaintext version exists, an error message is returned. If a plaintext exists, then this is returned. And if only an encrypted verison exists, then the encryption parameters (mac, argon2, salt, nonce) are returned, along with all existing error messages."""
+        if not self.plaintext and not self.ciphertext:
+            return "This journal entry has no content."
+
+        if self.plaintext:
+            return self.plaintext
+
+        representation = (
+            "Is encrypted: √\n"
+            + "Is MAC tagged: √\n"
+            + f"Argon2: {self.argon_type};{self.argon_version};{self.argon_params}\n"
+            + f"Argon Salt: {self.salt}\n"
+            + f"AES Nonce: {base64.b64encode(self.nonce).decode('utf-8')}\n"
         )
+
+        if len(self.log_messages) > 0:
+            representation += "Error Messages for this object:\n"
+            for item in self.log_messages:
+                representation += f"  - {item}\n"
+
+        return representation
 
     def create_storage_representation(self) -> str:
         """Returns a string representation of all the encrypted/encryption information attached to
