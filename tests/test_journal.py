@@ -192,12 +192,12 @@ class TestJournalEntryListStoredJournalEntries:
         assert len(JournalEntry.list_stored_journal_entries(tmp_path)) == 0
 
     def test_file_list(self, tmp_path):
-        my_file1 = tmp_path / "file1.txt"
-        my_file2 = tmp_path / "file2.txt"
+        my_file1 = tmp_path / "20251020120000.txt"
+        my_file2 = tmp_path / "20240301000035.text"
         my_file1.write_text("a")
         my_file2.write_text("a")
-        expectation = ["file1", "file2"].sort()
-        result = JournalEntry.list_stored_journal_entries(tmp_path).sort()
+        expectation = sorted(["20251020120000", "20240301000035"])
+        result = sorted(JournalEntry.list_stored_journal_entries(tmp_path))
         assert result == expectation
 
     def test_incorrect_file_type_exclusion(self, tmp_path):
