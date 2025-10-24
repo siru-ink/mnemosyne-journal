@@ -5,6 +5,7 @@ A tkinter/ttk based GUI frontend for the JournalEntry class.
 import tkinter as tk
 from tkinter import ttk
 from datetime import datetime
+import pathlib
 
 from mnemosyne_journal.journal import JournalEntry
 
@@ -60,13 +61,39 @@ def load_entry(
     text_var.set(entry.plaintext)
 
 
-def load_possible_entries() -> list[str]:
-    raw_entries = JournalEntry.list_stored_journal_entries()
-    formatted_entries: list[str] = []
-    for index, entry_name in enumerate(raw_entries, start=1):
-        entry: datetime = datetime.strptime(entry_name, "%Y%m%d%H%M%S")
-        formatted_entries.append(entry.strftime("%b %d %Y - %H:%M:%S"))
-    return formatted_entries
+# def load_possible_entries() -> list[str]:
+#     raw_entries = JournalEntry.list_stored_journal_entries()
+#     formatted_entries: list[str] = []
+#     for index, entry_name in enumerate(raw_entries, start=1):
+#         entry: datetime = datetime.strptime(entry_name, "%Y%m%d%H%M%S")
+#         formatted_entries.append(entry.strftime("%b %d %Y - %H:%M:%S"))
+#     return formatted_entries
+
+
+def list_available_journal_entries(
+    directory_path: pathlib.Path = JournalEntry.default_storage_location,
+) -> list[str]:
+    """
+    Returns a list of all journal entries that could be found in a given directory.
+    """
+
+    # Get the raw filename for the journal entries
+    raw_entry_names: list[str] = JournalEntry.list_stored_journal_entries(
+        directory_path
+    )
+
+    # Check to make sure there are any journal entries
+    if not len(raw_entry_names):
+        # There are no journal entries available
+        return []
+
+    # Convert the filename into more humanly readable names (e.g. Oct 01 2025 - 12:45:00)
+    formatted_entry_names: list[str] = [
+        datetime.strptime(stem, "%Y%m%d%H%M%S").strftime("%b %d %Y - %H:%M:%S")
+        for stem in raw_entry_names
+    ]
+
+    return formatted_entry_names
 
 
 def start_tkinter_gui() -> None:
