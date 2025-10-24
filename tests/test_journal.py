@@ -8,7 +8,7 @@ class TestJournalEntryDecrypt:
     @pytest.fixture
     def sample_entry(self):
         obj = JournalEntry("Hello World!")
-        obj.get_encryption_key("password")
+        obj.make_encryption_key("password")
         obj.encrypt_text()
         obj.plaintext = ""
         yield obj
