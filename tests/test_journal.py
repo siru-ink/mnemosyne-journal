@@ -185,3 +185,24 @@ class TestJournalEntryLoadSavedJournalEntry:
         my_file = tmp_path / "test.txt"
         my_file.write_text("This is an ivalid save file.")
         assert not JournalEntry.load_saved_journal_entry("test.txt", tmp_path)
+
+
+class TestJournalEntryListStoredJournalEntries:
+    def test_empty_directory(self, tmp_path):
+        assert len(JournalEntry.list_stored_journal_entries(tmp_path)) == 0
+
+    def test_file_list(self, tmp_path):
+        my_file1 = tmp_path / "file1.txt"
+        my_file2 = tmp_path / "file2.txt"
+        my_file1.write_text("a")
+        my_file2.write_text("a")
+        expectation = ["file1", "file2"].sort()
+        result = JournalEntry.list_stored_journal_entries(tmp_path).sort()
+        assert result == expectation
+
+    def test_incorrect_file_type_exclusion(self, tmp_path):
+        my_file1 = tmp_path / "file1"
+        my_file2 = tmp_path / "file2.bin"
+        my_file1.write_text("a")
+        my_file2.write_text("a")
+        assert len(JournalEntry.list_stored_journal_entries(tmp_path)) == 0
