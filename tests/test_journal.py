@@ -58,3 +58,55 @@ class TestJournalMakeEncryptionKey:
     def test_hashing_error(self, sample_entry):
         with patch("argon2.PasswordHasher.hash", side_effect=HashingError):
             assert not sample_entry.make_encryption_key("password")
+
+
+class TestJournalEntryStr:
+    @pytest.fixture
+    def sample_entry(self):
+        obj = JournalEntry("Hello, world!")
+        obj.make_encryption_key("password")
+        obj.encrypt_text()
+        yield obj
+
+    def test_plaintext_str(self, sample_entry):
+        str_representation: str = str(sample_entry)
+        expectation: str = "Hello, world!"
+        assert str_representation == expectation
+
+    def test_no_content_str(self, sample_entry):
+        sample_entry.plaintext = ""
+        sample_entry.ciphertext = None
+        str_representation: str = str(sample_entry)
+        expectation: str = "This journal entry has no content."
+        assert str_representation == expectation
+
+    def test_ciphertext_str(self, sample_entry):
+        sample_entry.plaintext = ""
+        sample_entry.argon_type = "a"
+        sample_entry.argon_version = "b"
+        sample_entry.argon_params = "c"
+        sample_entry.salt = "d"
+        sample_entry.nonce = b"hello"
+        str_representation = str(sample_entry)
+        expectation = "Is encrypted: √\nIs MAC tagged: √\nArgon2: a;b;c\nArgon Salt: d\nAES Nonce: aGVsbG8=\n"
+        assert str_representation == expectation
+
+    def test_cipher_with_error_log_str(self, sample_entry):
+        sample_entry.plaintext = ""
+        sample_entry.argon_type = "a"
+        sample_entry.argon_version = "b"
+        sample_entry.argon_params = "c"
+        sample_entry.salt = "d"
+        sample_entry.nonce = b"hello"
+        sample_entry.log_messages.append("Error Message 1")
+        str_representation = str(sample_entry)
+        expectation = (
+            "Is encrypted: √\n"
+            + "Is MAC tagged: √\n"
+            + "Argon2: a;b;c\n"
+            + "Argon Salt: d\n"
+            + "AES Nonce: aGVsbG8=\n"
+            + "Error Messages for this object:\n"
+            + "  - Error Message 1\n"
+        )
+        assert str_representation == expectation
