@@ -129,16 +129,14 @@ class JournalEntry:
         self.tag = tag
 
     def store_journal_entry(
-        self, directory_path: pathlib.Path | None = None, file_name: str = ""
+        self,
+        directory_path: pathlib.Path = _default_storage_location,
+        file_name: str = "",
     ) -> bool:
         """
         Using the `create_storage_representation` method stores a representation of this object either in the provided path and file name, or in the default storage location of `<[user-home|~]>/.mnemosyne/entries/<datetime>.txt`, where `<datetime> is the current date and time of storage. The format of the representation can be found in the documentation for `create_Storage_representation`. If storage succeeds, a value of true is returned, if storage fails (due to inability to create a representaiton, or file IO issues) a value of false is returned.
         """
         # APIQ How does this app handle the computers timezone changing?
-
-        # Set the directory path to a default location if nothing is provided
-        if not directory_path:
-            directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
 
         # Make sure that the base directories actually exist
         directory_path.mkdir(parents=True, exist_ok=True)
@@ -272,16 +270,12 @@ class JournalEntry:
 
     @staticmethod
     def load_saved_journal_entry(
-        file_name: str, directory_path: pathlib.Path | None = None
+        file_name: str, directory_path: pathlib.Path = _default_storage_location
     ):
         # TODO Add type (JournalEntry|None) with Python3.14 (See https://stackoverflow.com/questions/33533148/)
         """
         Using either the provided directory path or the default storage location at `<[user-home|~]/.mnemosyne/entries/>` looks for the entry using the given filename. If no entry can be found this method returns `None`. If the file is not a valid save file, this method will return `None`. Otherwise it will return an instance of JournalEntry with the contents of the save file.
         """
-
-        # Check in the default directory if not path is specified
-        if not directory_path:
-            directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
 
         file_path = directory_path / file_name
 
@@ -317,13 +311,12 @@ class JournalEntry:
             return None
 
     @staticmethod
-    def list_stored_journal_entries(directory_path: pathlib.Path | None) -> list[str]:
+    def list_stored_journal_entries(
+        directory_path: pathlib.Path = _default_storage_location,
+    ) -> list[str]:
         """
         Returns a list of the file name stems (no suffix) of all the journal entries (text files) located in the default storage location at `<[user-home|~]/.mnemosyne/entries/>` or the provided directory path. This method ignores non `txt|text` files.
         """
-        # Default to default storage directory if no path provided
-        if not directory_path:
-            directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
 
         # List the stems (no suffix) of all text files in this directory
         return [
