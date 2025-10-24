@@ -110,3 +110,35 @@ class TestJournalEntryStr:
             + "  - Error Message 1\n"
         )
         assert str_representation == expectation
+
+
+class TestJournalEntryCreateStorageRepresentation:
+    @pytest.fixture
+    def sample_entry(self):
+        obj = JournalEntry("Hello, world!")
+        obj.make_encryption_key("password")
+        obj.encrypt_text()
+        yield obj
+
+    def test_default_storage_repr(self, sample_entry):
+        sample_entry.salt = "b"
+        sample_entry.nonce = b"hello"
+        sample_entry.tag = b"hello"
+        sample_entry.ciphertext = b"hello"
+        representation = sample_entry.create_storage_representation()
+        expectation = (
+            "Nonce$aGVsbG8=\n"
+            + "Tag$aGVsbG8=\n"
+            + "Argon Type$argon2id\n"
+            + "Argon Version$v=19\n"
+            + "Argon Params$m=65536,t=3,p=4\n"
+            + "Argon Salt$b\n"
+            + "Ciphertext$aGVsbG8=\n"
+        )
+        assert representation == expectation
+
+    def test_missing_ciphertext_repr(self, sample_entry):
+        sample_entry.ciphertext = None
+        representation = sample_entry.create_storage_representation()
+        expectation = ""
+        assert representation == expectation
