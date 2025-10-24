@@ -271,24 +271,50 @@ class JournalEntry:
         return True  # Decryption was successful
 
     @staticmethod
-    def read_entry(
-        file_name: str,
-    ):  # TODO Add type with Python3.14 (See https://stackoverflow.com/questions/33533148/)
-        """Using the default storage location at `<[user-home|~]/.mnemosyne/entries/>` looks for the entry using the given filename. If no entry can be found this method returns `None` otherwise it will return an instance of JournalEntry with the contents of the save file."""
-        directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
+    def load_saved_journal_entry(
+        file_name: str, directory_path: pathlib.Path | None = None
+    ):
+        # TODO Add type (JournalEntry|None) with Python3.14 (See https://stackoverflow.com/questions/33533148/)
+        """
+        Using either the provided directory path or the default storage location at `<[user-home|~]/.mnemosyne/entries/>` looks for the entry using the given filename. If no entry can be found this method returns `None`. If the file is not a valid save file, this method will return `None`. Otherwise it will return an instance of JournalEntry with the contents of the save file.
+        """
+
+        # Check in the default directory if not path is specified
+        if not directory_path:
+            directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
+
         file_path = directory_path / file_name
-        with open(file_path, "r") as my_file:
-            data = my_file.read()
-            content = data.split("\n")
-            entry = JournalEntry()
-            entry.nonce = base64.b64decode(content[0].split("$")[1])
-            entry.tag = base64.b64decode(content[1].split("$")[1])
-            entry.argon_type = content[2].split("$")[1]
-            entry.argon_version = content[3].split("$")[1]
-            entry.argon_params = content[4].split("$")[1]
-            entry.salt = content[5].split("$")[1]
-            entry.ciphertext = base64.b64decode(content[6].split("$")[1])
-            return entry
+
+        # Ensure that the file exists before trying to read the file
+        if not file_path.exists():
+            return None
+
+        try:
+            with open(file_path, "r") as my_file:
+                # Read in the total file contents
+                data = my_file.read()
+
+                # Split the file into the different attributes (1 line per attribute)
+                content = data.split("\n")
+
+                # Rudimentary check if sufficient attributes were stored in the file
+                if len(content) < 7:
+                    # This file did not contain a valid JournalEntry storage
+                    return None
+
+                # Decode the text back into a JournalEntry object
+                entry = JournalEntry()
+                entry.nonce = base64.b64decode(content[0].split("$")[1])
+                entry.tag = base64.b64decode(content[1].split("$")[1])
+                entry.argon_type = content[2].split("$")[1]
+                entry.argon_version = content[3].split("$")[1]
+                entry.argon_params = content[4].split("$")[1]
+                entry.salt = content[5].split("$")[1]
+                entry.ciphertext = base64.b64decode(content[6].split("$")[1])
+                return entry
+        except IOError:
+            # If there is some other issue with reading the file
+            return None
 
     @staticmethod
     def list_stored_journal_entries() -> list[str]:
