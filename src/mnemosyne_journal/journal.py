@@ -128,27 +128,41 @@ class JournalEntry:
         self.ciphertext = ciphertext
         self.tag = tag
 
-    def write_entry(self) -> None:
+    def store_journal_entry(
+        self, directory_path: pathlib.Path | None = None, file_name: str = ""
+    ) -> bool:
         """
-        Takes the encryption parameters as well as the ciphertext of this object and stores them in the default mnemosyne storage directory under `<[user-home|~]>/.mnemosyne/entries/<datetime>.txt`. The parameters being stored in the file are (in this order): nonce, mac tag, argon2 type, argon2 version, argon2 params, argon2 salt, ciphertext. (Each parameter is prefixed by `<param-name>$<content>`.)
+        Using the `create_storage_representation` method stores a representation of this object in the default storage location of `<[user-home|~]>/.mnemosyne/entries/<datetime>.txt`, where `<datetime> is the current date and time of storage. The format of the representation can be found in the documentation for `create_Storage_representation`.
         """
-        # The default storage directory for the information from this app
-        directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
+        # APIQ How does this app handle the computers timezone changing?
+
+        # Set the directory path to a default location if nothing is provided
+        if not directory_path:
+            directory_path = pathlib.Path().home() / ".mnemosyne" / "entries"
+
         # Make sure that the base directories actually exist
         directory_path.mkdir(parents=True, exist_ok=True)
-        # The path to the current new journal entry file
-        file_path = directory_path / datetime.now().strftime("%Y%m%d%H%M%S.txt")
-        with open(file_path, "w") as my_file:
-            nonceb64 = base64.b64encode(self.nonce).decode("utf-8")
-            my_file.write("Nonce$" + nonceb64 + "\n")
-            tagb64 = base64.b64encode(self.tag).decode("utf-8")
-            my_file.write("Tag$" + tagb64 + "\n")
-            my_file.write("Argon Type$" + self.argon_type + "\n")
-            my_file.write("Argon Version$" + self.argon_version + "\n")
-            my_file.write("Argon Params$" + self.argon_params + "\n")
-            my_file.write("Argon Salt$" + self.salt + "\n")
-            ciphertextb64 = base64.b64encode(self.ciphertext).decode("utf-8")
-            my_file.write("Ciphertext$" + ciphertextb64 + "\n")
+
+        # Create a default file name if no filename is provided
+        if not file_name:
+            file_path = directory_path / datetime.now().strftime("%Y%m%d%H%M%S.txt")
+        else:
+            file_path = directory_path / file_name
+
+        # Get the object representation
+        representation = self.create_storage_representation()
+
+        # Exit out of this method if a storage representation could not be generated
+        if not representation:
+            return False
+
+        try:
+            with open(file_path, "w") as my_file:
+                my_file.write(representation)
+                return True
+        except IOError:
+            # APIQ Should this generate a new obj error message to trace?
+            return False
 
     def make_encryption_key(self, password: str) -> bool:
         """
