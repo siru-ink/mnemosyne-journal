@@ -1,3 +1,7 @@
+"""
+A tkinter/ttk based GUI frontend for the JournalEntry class.
+"""
+
 import tkinter as tk
 from tkinter import ttk
 from datetime import datetime
