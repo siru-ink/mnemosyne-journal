@@ -45,7 +45,7 @@ class JournalEntry:
         self.log_messages: list[str] = []
         """List of error messages that have been caused by this object"""
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Returns a user readable presentation of the journal entry. If neither a ciphertext nor a plaintext version exists, an error message is returned. If a plaintext exists, then this is returned. And if only an encrypted verison exists, then the encryption parameters (mac, argon2, salt, nonce) are returned, along with all existing error messages."""
         if not self.plaintext and not self.ciphertext:
             return "This journal entry has no content."
