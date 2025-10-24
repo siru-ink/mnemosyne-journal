@@ -320,10 +320,30 @@ class JournalEntry:
         """
         Returns a list of the file name stems (no suffix) of all the journal entries (text files) located in the default storage location at `<[user-home|~]/.mnemosyne/entries/>` or the provided directory path. This method ignores non `txt|text` files.
         """
+        # APIQ Should this check the validity of the file name structure?
 
         # List the stems (no suffix) of all text files in this directory
-        return [
+        entries_raw = [
             file_path.stem
             for file_path in directory_path.iterdir()
             if file_path.is_file() and file_path.suffix in [".txt", ".text"]
         ]
+
+        # Check that each file entry name has a valid length
+        entries_lengthchecked: list[str] = []
+        for entry in entries_raw:
+            if len(entry) == 14:
+                entries_lengthchecked.append(entry)
+
+        # Check that each file entry is a valid datetime
+        entries_final: list[str] = []
+        for entry in entries_lengthchecked:
+            try:
+                _ = datetime.strptime(entry, "%Y%m%d%H%M%S")
+                entries_final.append(entry)
+            except ValueError:
+                # APIQ Is there a faster way to just drop invalid entries?
+                pass
+
+        # Return all valid entries
+        return entries_final
