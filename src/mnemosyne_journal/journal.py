@@ -16,7 +16,10 @@ class JournalEntry:
     journal entry.
     """
 
-    _default_storage_location = pathlib.Path().home() / ".mnemosyne" / "entries"
+    default_storage_location: pathlib.Path = (
+        pathlib.Path().home() / ".mnemosyne" / "entries"
+    )
+    """A default, OS independent storage location for journal entries."""
 
     def __init__(self, plaintext: str = ""):
         """
@@ -130,7 +133,7 @@ class JournalEntry:
 
     def store_journal_entry(
         self,
-        directory_path: pathlib.Path = _default_storage_location,
+        directory_path: pathlib.Path = default_storage_location,
         file_name: str = "",
     ) -> bool:
         """
@@ -270,7 +273,7 @@ class JournalEntry:
 
     @staticmethod
     def load_saved_journal_entry(
-        file_name: str, directory_path: pathlib.Path = _default_storage_location
+        file_name: str, directory_path: pathlib.Path = default_storage_location
     ):
         # TODO Add type (JournalEntry|None) with Python3.14 (See https://stackoverflow.com/questions/33533148/)
         """
@@ -312,7 +315,7 @@ class JournalEntry:
 
     @staticmethod
     def list_stored_journal_entries(
-        directory_path: pathlib.Path = _default_storage_location,
+        directory_path: pathlib.Path = default_storage_location,
     ) -> list[str]:
         """
         Returns a list of the file name stems (no suffix) of all the journal entries (text files) located in the default storage location at `<[user-home|~]/.mnemosyne/entries/>` or the provided directory path. This method ignores non `txt|text` files.
