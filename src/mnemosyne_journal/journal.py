@@ -322,6 +322,9 @@ class JournalEntry:
         """
         # APIQ Should this check the validity of the file name structure?
 
+        # Ensure that the provided storage directory actually exists as a path
+        directory_path.mkdir(parents=True, exist_ok=True)
+
         # List the stems (no suffix) of all text files in this directory
         entries_raw = [
             file_path.stem
