@@ -130,14 +130,14 @@ def cli() -> None:
     if args.open is not None:
         if args.password is None:
             args.password = get_user_password()
-        entry = JournalEntry.read_entry(args.open + ".txt")
+        entry = JournalEntry.load_saved_journal_entry(args.open + ".txt")
         entry.decrypt_text(args.password)
         print(f"Entry Text:\n{entry.plaintext}")
         return
 
     if args.read:
         entry_id = get_user_entry_choice(JournalEntry.list_stored_journal_entries())
-        entry = JournalEntry.read_entry(entry_id + ".txt")
+        entry = JournalEntry.load_saved_journal_entry(entry_id + ".txt")
         if args.password is None:
             args.password = get_user_password()
         entry.decrypt_text(args.password)
@@ -150,7 +150,7 @@ def cli() -> None:
             args.password = get_user_password()
         entry.make_encryption_key(args.password)
         entry.encrypt_text()
-        entry.write_entry()
+        entry.store_journal_entry()
         print("The journal entry was stored succesfully.")
         return
 
@@ -167,5 +167,5 @@ def cli() -> None:
         args.password = get_user_password()
     entry.make_encryption_key(args.password)
     entry.encrypt_text()
-    entry.write_entry()
+    entry.store_journal_entry()
     print("The journal entry was stored succesfully.")
