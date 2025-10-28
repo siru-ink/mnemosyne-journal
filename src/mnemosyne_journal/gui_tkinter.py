@@ -76,15 +76,6 @@ def open_selected_entry(entry_time: str, password: str, text_widget: tk.Text):
     text_widget.configure(state="disabled")
 
 
-# def load_possible_entries() -> list[str]:
-#     raw_entries = JournalEntry.list_stored_journal_entries()
-#     formatted_entries: list[str] = []
-#     for index, entry_name in enumerate(raw_entries, start=1):
-#         entry: datetime = datetime.strptime(entry_name, "%Y%m%d%H%M%S")
-#         formatted_entries.append(entry.strftime("%b %d %Y - %H:%M:%S"))
-#     return formatted_entries
-
-
 def list_available_journal_entries(
     directory_path: pathlib.Path = JournalEntry.default_storage_location,
 ) -> list[str]:
