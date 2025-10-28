@@ -108,6 +108,7 @@ class GUIApp:
         self.init_writing_tab()
         self.init_reading_tab()
         self.set_theme()
+        self.init_custom_menubar()
 
     def writing_save(self) -> None:
         """
@@ -312,6 +313,13 @@ class GUIApp:
 
     def start_app(self):
         self.root.mainloop()
+
+    def init_custom_menubar(self) -> None:
+        """
+        Create an empty menubar, and attach it as the default to this GUI window.
+        """
+        self.menubar: tk.Menu = tk.Menu(self.root)
+        self.root.configure(menu=self.menubar)
 
 
 def start_tk_themed_gui():
