@@ -1,4 +1,4 @@
-from mnemosyne_journal.gui_tkinter import start_tkinter_gui
+from mnemosyne_journal.gui_tkinter import start_tk_themed_gui
 
 if __name__ == "__main__":
-    start_tkinter_gui()
+    start_tk_themed_gui()
