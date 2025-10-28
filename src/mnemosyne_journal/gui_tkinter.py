@@ -123,7 +123,7 @@ def list_available_journal_entries(
         for stem in raw_entry_names
     ]
 
-    return formatted_entry_names
+    return sorted(formatted_entry_names, reverse=True)
 
 
 class GUIApp:
