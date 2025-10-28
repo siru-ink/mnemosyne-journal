@@ -171,6 +171,7 @@ class GUIApp:
             messagebox.showwarning(
                 title="Saving Failed", message="The journal entry could not be saved."
             )
+            return
 
         # Reload the reading tab saved journal entries list to reflect the newest entry
         self.rjournal_selector.configure(values=list_available_journal_entries())
