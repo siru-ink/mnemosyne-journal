@@ -103,97 +103,186 @@ def list_available_journal_entries(
     return formatted_entry_names
 
 
+class GUIApp:
+    def __init__(self, root):
+        # Set instance variables
+        self.root: tk.Tk = root
+        self.default_grid_gap: int = 5
+
+        # Perform setup methods
+        self.root.title("Mnemosyne Journal")
+        self.init_tab_book()
+        self.init_writing_tab()
+        self.init_reading_tab()
+        self.set_theme()
+
+    def writing_save(self):
+        # TODO Implement
+        print(self.writing_content.get("1.0", "end"))
+
+    def reading_open(self):
+        # TODO Implement
+        pass
+
+    def init_tab_book(self):
+        self.tab_anchor: ttk.Notebook = ttk.Notebook(self.root)
+        self.tab_anchor.pack(expand=True, fill="both")
+
+    def init_writing_tab(self):
+        # Writing Tab Layout:
+        #   [ ] [0]            [1]            [2]            [3]
+        #   [0] <content.........................................>
+        #   [1] <wpassw_label> <wpassw_entry> <w_submit_btn> <...>
+
+        # Setup the tab itself
+        self.writing_tab: ttk.Frame = ttk.Frame(self.tab_anchor)
+        self.tab_anchor.add(self.writing_tab, text="Writing")
+
+        # Setup the writing tab widgets
+        self.writing_content: tk.Text = tk.Text(
+            self.writing_tab, width=80, height=10, font="sans-serif"
+        )
+        self.writing_password_entry_label: ttk.Label = ttk.Label(
+            self.writing_tab, text="Password:"
+        )
+        self.writing_password_entry: ttk.Entry = ttk.Entry(self.writing_tab)
+        self.writing_submit_button: ttk.Button = ttk.Button(
+            self.writing_tab, text="Save Entry", command=self.writing_save
+        )
+
+        # Position writing tab widgets
+        self.writing_content.grid(
+            column=0,
+            row=0,
+            padx=self.default_grid_gap,
+            pady=self.default_grid_gap,
+            columnspan=4,
+            sticky="nsew",
+        )
+        self.writing_password_entry_label.grid(
+            column=0,
+            row=1,
+            padx=self.default_grid_gap,
+            pady=self.default_grid_gap,
+            sticky="nsew",
+        )
+        self.writing_password_entry.grid(
+            column=1,
+            row=1,
+            padx=self.default_grid_gap,
+            pady=self.default_grid_gap,
+            sticky="nsew",
+        )
+        self.writing_submit_button.grid(
+            column=2,
+            row=1,
+            padx=self.default_grid_gap,
+            pady=self.default_grid_gap,
+            sticky="nsew",
+        )
+
+        # Configure writing tab stretching
+        self.writing_tab.columnconfigure(3, weight=1)
+        self.writing_tab.rowconfigure(0, weight=1)
+
+    def init_reading_tab(self):
+        # Reading Tab Layout:
+        #   [ ] [0]              [1]                 [2]           [3]
+        #   [0] <rjournal_label> <rjournal_selector> <rsubmit_btn> <...>
+        #   [1] <rpassw_label>   <rpassw_entry>      <...>         <...>
+        #   [2] <rcontent .............................................>
+
+        # Set up the tab itself
+        self.reading_tab: ttk.Frame = ttk.Frame(self.tab_anchor)
+        self.tab_anchor.add(self.reading_tab, text="Reading")
+
+        # Set up the widgets in the tab
+        self.rjournal_label = ttk.Label(self.reading_tab, text="Entry:")
+        self.rjournal_selector = ttk.Combobox(
+            self.reading_tab, values=list_available_journal_entries()
+        )
+        self.rsubmit_btn = ttk.Button(
+            self.reading_tab,
+            text="Open Entry",
+            command=lambda: open_selected_entry(
+                self.rjournal_selector.get(), self.rpassw_entry.get(), self.rcontent
+            ),
+        )
+        self.rpassw_label = ttk.Label(self.reading_tab, text="Password:")
+        self.rpassw_entry = ttk.Entry(self.reading_tab)
+        self.rcontent = tk.Text(
+            self.reading_tab,
+            state="disabled",
+            width=80,
+            height=10,
+            highlightthickness=0,
+            font="sans-serif",
+        )
+
+        # Perform grid layout in the tab
+        self.rjournal_label.grid(
+            column=0,
+            row=0,
+            padx=self.default_grid_gap,
+            pady=self.default_grid_gap,
+            sticky="nsew",
+        )
+        self.rjournal_selector.grid(
+            column=1,
+            row=0,
+            padx=self.default_grid_gap,
+            pady=self.default_grid_gap,
+            sticky="nsew",
+        )
+        self.rsubmit_btn.grid(
+            column=2,
+            row=0,
+            padx=self.default_grid_gap,
+            pady=self.default_grid_gap,
+            sticky="nsew",
+        )
+        self.rpassw_label.grid(
+            column=0,
+            row=1,
+            padx=self.default_grid_gap,
+            pady=self.default_grid_gap,
+            sticky="nsew",
+        )
+        self.rpassw_entry.grid(
+            column=1,
+            row=1,
+            padx=self.default_grid_gap,
+            pady=self.default_grid_gap,
+            sticky="nsew",
+        )
+        self.rcontent.grid(
+            column=0,
+            row=2,
+            padx=self.default_grid_gap,
+            pady=self.default_grid_gap,
+            sticky="nsew",
+            columnspan=4,
+        )
+
+        # Configure tab stretching
+        self.reading_tab.columnconfigure(3, weight=1)
+        self.reading_tab.rowconfigure(2, weight=1)
+
+    def set_theme(self):
+        # Apply the special tkinter theme. See more at: https://github.com/rdbende/Sun-Valley-ttk-theme
+        #   License: MIT
+        # Potentially use darkmode. See more at: https://github.com/albertosottile/darkdetect
+        #   License BSD-3-Clause
+        sv_ttk.set_theme(darkdetect.theme())
+
+    def start_app(self):
+        self.root.mainloop()
+
+
 def start_tk_themed_gui():
     """
     Starts up a tkinter GUI to use the mnemosyne journal application graphically.
     """
-
-    # Default GUI layout:
-    #   Tabs for different purposes: "writing", "reading"
-    #
-    # Writing Tab Layout:
-    #   [ ] [0]            [1]            [2]            [3]
-    #   [0] <content.........................................>
-    #   [1] <wpassw_label> <wpassw_entry> <w_submit_btn> <...>
-    #
-    # Reading Tab Layout:
-    #   [ ] [0]              [1]                 [2]           [3]
-    #   [0] <rjournal_label> <rjournal_selector> <rsubmit_btn> <...>
-    #   [1] <rpassw_label>   <rpassw_entry>      <...>         <...>
-    #   [2] <rcontent .............................................>
-
-    # Default grid spacing variable
-    default_grid_gap = 5  # 5px grid gap
-
-    # Create the root window
     root: tk.Tk = tk.Tk()
-    root.title("Mnemosyne Journal")
-
-    # Create the notebook to hold multiple tabs
-    tab_anchor: ttk.Notebook = ttk.Notebook(root)
-
-    # Create a reading and a writing tab
-    wtab: ttk.Frame = ttk.Frame(tab_anchor)
-    rtab: ttk.Frame = ttk.Frame(tab_anchor)
-
-    # Add the tabs to the notebook and display it
-    tab_anchor.add(wtab, text="Writing")
-    tab_anchor.add(rtab, text="Reading")
-    tab_anchor.pack(expand=True, fill="both")
-
-    # Setup the widgets for the reading tab
-    rjournal_label = ttk.Label(rtab, text="Entry:")
-    rjournal_selector = ttk.Combobox(rtab, values=list_available_journal_entries())
-    rsubmit_btn = ttk.Button(
-        rtab,
-        text="Open Entry",
-        command=lambda: open_selected_entry(
-            rjournal_selector.get(), rpassw_entry.get(), rcontent
-        ),
-    )
-    rpassw_label = ttk.Label(rtab, text="Password:")
-    rpassw_entry = ttk.Entry(rtab)
-    rcontent = tk.Text(
-        rtab,
-        state="disabled",
-        width=80,
-        height=10,
-        highlightthickness=0,
-        font="sans-serif",
-    )
-
-    # Display the reading widgets in the reading tab
-    rjournal_label.grid(
-        column=0, row=0, padx=default_grid_gap, pady=default_grid_gap, sticky="nsew"
-    )
-    rjournal_selector.grid(
-        column=1, row=0, padx=default_grid_gap, pady=default_grid_gap, sticky="nsew"
-    )
-    rsubmit_btn.grid(
-        column=2, row=0, padx=default_grid_gap, pady=default_grid_gap, sticky="nsew"
-    )
-    rpassw_label.grid(
-        column=0, row=1, padx=default_grid_gap, pady=default_grid_gap, sticky="nsew"
-    )
-    rpassw_entry.grid(
-        column=1, row=1, padx=default_grid_gap, pady=default_grid_gap, sticky="nsew"
-    )
-    rcontent.grid(
-        column=0,
-        row=2,
-        padx=default_grid_gap,
-        pady=default_grid_gap,
-        sticky="nsew",
-        columnspan=4,
-    )
-    rtab.columnconfigure(3, weight=1)
-    rtab.rowconfigure(2, weight=1)
-
-    # Apply the special tkinter theme. See more at: https://github.com/rdbende/Sun-Valley-ttk-theme
-    #   License: MIT
-    # Potentially use darkmode. See more at: https://github.com/albertosottile/darkdetect
-    #   License BSD-3-Clause
-    sv_ttk.set_theme(darkdetect.theme())
-
-    # Start the window loop
-    root.mainloop()
+    app: GUIApp = GUIApp(root)
+    app.start_app()
