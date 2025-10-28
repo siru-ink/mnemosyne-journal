@@ -2,12 +2,13 @@
 A tkinter/ttk based GUI frontend for the JournalEntry class.
 """
 
-import tkinter as tk
-from tkinter import ttk, messagebox
 from datetime import datetime
 import pathlib
-import sv_ttk
+
 import darkdetect
+import sv_ttk
+import tkinter as tk
+from tkinter import ttk, messagebox
 
 from mnemosyne_journal.journal import JournalEntry
 
