@@ -141,7 +141,7 @@ class GUIApp:
 
     def writing_save(self) -> None:
         """
-        Takes the text input and the password input from the writing tab and attempts to permanently save this as a new journal entry. If either the text or the password entries are empty, then a warning message is displayed to the user, and further processing is halted. If the saving is successful, then a positive message is shown to the user.
+        Takes the text input and the password input from the writing tab and attempts to permanently save this as a new journal entry. If either the text or the password entries are empty, then a warning message is displayed to the user, and further processing is halted. If the saving is successful, then a positive message is shown to the user. If saving is unsuccessful, then an error message is shown to the user and the content & password are kept in the text & entry GUI widgets.
         """
 
         # Extract the password
