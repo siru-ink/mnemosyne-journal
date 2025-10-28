@@ -42,25 +42,6 @@ def save_entry(
     journal_entries.configure(values=list_available_journal_entries())
 
 
-# def load_entry(
-#     entry_id: str,
-#     password_field: ttk.Entry,
-#     text_var: tk.StringVar,
-#     message_var: tk.StringVar,
-# ) -> None:
-#     password = password_field.get()
-
-#     if len(password) <= 0:
-#         message_var.set("Please enter password.")
-#         return
-
-#     entry: JournalEntry =
-#     decrypt_message = entry.decrypt(password)
-#     if decrypt_message:
-#         message_var.set(decrypt_message)
-#     text_var.set(entry.plaintext)
-
-
 def open_selected_entry(entry_time: str, password: str, text_widget: tk.Text):
     """
     Given an entry time id and a password, decrypts, opens, and displays this journal entry for reading.
