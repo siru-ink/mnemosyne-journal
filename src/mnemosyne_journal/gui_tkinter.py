@@ -13,36 +13,6 @@ from tkinter import ttk, messagebox
 from mnemosyne_journal.journal import JournalEntry
 
 
-def save_entry(
-    input_text: tk.Text,
-    password_field: ttk.Entry,
-    return_message: tk.StringVar,
-    journal_entries: ttk.Combobox,
-):
-    plaintext = input_text.get("1.0", "end")
-    password = password_field.get()
-
-    if len(plaintext) <= 1:
-        return_message.set("Please write a journal entry.")
-        return
-
-    if len(password) <= 0:
-        return_message.set("Please specify a password.")
-        return
-
-    entry = JournalEntry(plaintext)
-    entry.make_encryption_key(password)
-    entry.encrypt_text()
-    entry.store_journal_entry()
-    return_message.set("Journal entry was saved.")
-    input_text.delete("1.0", tk.END)
-    password_field.delete(0, tk.END)
-
-    # TODO fix this - this seems bad, but I can't think of a better way to reflect the new saved
-    #      entry for reading purposes
-    journal_entries.configure(values=list_available_journal_entries())
-
-
 def save_new_journal_entry(text: str, password: str) -> bool:
     """
     Given a text and a corresponding password, stores the text as a new journal entry on disk. If there are any issues and the saving cannot be completed, returns False. If the storing is successful, returns True.
