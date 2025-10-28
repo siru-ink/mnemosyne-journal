@@ -43,6 +43,10 @@ def save_entry(
     journal_entries.configure(values=list_available_journal_entries())
 
 
+def save_new_journal_entry(text: str, password: str) -> bool:
+    pass
+
+
 def open_selected_entry(entry_time: str, password: str, text_widget: tk.Text):
     """
     Given an entry time id and a password, decrypts, opens, and displays this journal entry for reading.
@@ -116,9 +120,42 @@ class GUIApp:
         self.init_reading_tab()
         self.set_theme()
 
-    def writing_save(self):
-        # TODO Implement
-        print(self.writing_content.get("1.0", "end"))
+    def writing_save(self) -> None:
+        """
+        Takes the text input and the password input from the writing tab and attempts to permanently save this as a new journal entry. If either the text or the password entries are empty, then a warning message is displayed to the user, and further processing is halted. If the saving is successful, then a positive message is shown to the user.
+        """
+
+        # Extract the password
+        password: str = self.writing_password_entry.get()
+
+        # Check if a password has been provided
+        if not len(password):
+            messagebox.showwarning(
+                title="Password Needed",
+                message="Please provide a password in the password entry box.",
+            )
+            return
+
+        # Extract the text content
+        text: str = self.writing_content.get("1.0", "end-1c")
+
+        # Check that text content was provided
+        if not len(text):
+            messagebox.showwarning(
+                title="Content Needed",
+                message="Please provide a journal entry in the text entry box.",
+            )
+            return
+
+        # Call a method to save the text content as a new journal entry
+        if save_new_journal_entry(text, password):
+            messagebox.showinfo(
+                title="Entry Saved", message="The journal entry was successfully saved."
+            )
+        else:
+            messagebox.showwarning(
+                title="Saving Failed", message="The journal entry could not be saved."
+            )
 
     def reading_open(self):
         # TODO Implement
