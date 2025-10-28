@@ -205,7 +205,7 @@ class GUIApp:
         self.writing_password_entry_label: ttk.Label = ttk.Label(
             self.writing_tab, text="Password:"
         )
-        self.writing_password_entry: ttk.Entry = ttk.Entry(self.writing_tab)
+        self.writing_password_entry: ttk.Entry = ttk.Entry(self.writing_tab, show="*")
         self.writing_submit_button: ttk.Button = ttk.Button(
             self.writing_tab, text="Save Entry", command=self.writing_save
         )
@@ -269,7 +269,7 @@ class GUIApp:
             ),
         )
         self.rpassw_label = ttk.Label(self.reading_tab, text="Password:")
-        self.rpassw_entry = ttk.Entry(self.reading_tab)
+        self.rpassw_entry = ttk.Entry(self.reading_tab, show="*")
         self.rcontent = tk.Text(
             self.reading_tab,
             state="disabled",
