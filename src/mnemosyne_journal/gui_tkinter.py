@@ -177,6 +177,10 @@ class GUIApp:
             title="Entry Saved", message="The journal entry was successfully saved."
         )
 
+        # Remove text and password content from screen
+        self.writing_content.delete("1.0", "end")
+        self.writing_password_entry.delete(0, "end")
+
         # Reload the reading tab saved journal entries list to reflect the newest entry
         self.rjournal_selector.configure(values=list_available_journal_entries())
 
