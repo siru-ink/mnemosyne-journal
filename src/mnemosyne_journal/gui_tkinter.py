@@ -44,7 +44,26 @@ def save_entry(
 
 
 def save_new_journal_entry(text: str, password: str) -> bool:
-    pass
+    """
+    Given a text and a corresponding password, stores the text as a new journal entry on disk. If there are any issues and the saving cannot be completed, returns False. If the storing is successful, returns True.
+    """
+
+    # Create a new journal entry object
+    entry = JournalEntry(text)
+
+    # Try to create an encryption key based on the provided password
+    if not entry.make_encryption_key(password):
+        return False
+
+    # Encrypt the journal entry with the new encryption key
+    entry.encrypt_text()
+
+    # Try to store the journal entry on disk
+    if not entry.store_journal_entry():
+        return False
+
+    # Return true if saving was successful
+    return True
 
 
 def open_selected_entry(entry_time: str, password: str, text_widget: tk.Text):
