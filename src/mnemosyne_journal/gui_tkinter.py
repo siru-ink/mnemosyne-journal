@@ -200,7 +200,7 @@ class GUIApp:
 
         # Setup the writing tab widgets
         self.writing_content: tk.Text = tk.Text(
-            self.writing_tab, width=80, height=10, font="sans-serif"
+            self.writing_tab, width=80, height=10, font="sans-serif", wrap="word"
         )
         self.writing_password_entry_label: ttk.Label = ttk.Label(
             self.writing_tab, text="Password:"
