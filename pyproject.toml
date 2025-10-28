@@ -18,7 +18,9 @@ classifiers = [
 ]
 dependencies = [
     "argon2-cffi>=25.1.0",
+    "darkdetect>=0.8.0",
     "pycryptodomex>=3.23.0",
+    "sv-ttk>=2.6.1",
 ]
 
 [project.urls]
@@ -29,7 +31,7 @@ source = "https://codeberg.org/siru/mnemosyne-journal"
 
 [project.scripts]
 siru-mnemosyne = "mnemosyne_journal:cli"
-siru-mnemosyne-gui = "mnemosyne_journal.gui:start_tkinter_gui"
+siru-mnemosyne-gui = "mnemosyne_journal.gui_tkinter:start_tk_themed_gui"
 
 [dependency-groups]
 dev = [
