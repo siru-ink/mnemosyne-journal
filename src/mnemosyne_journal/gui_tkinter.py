@@ -167,14 +167,18 @@ class GUIApp:
             return
 
         # Call a method to save the text content as a new journal entry
-        if save_new_journal_entry(text, password):
-            messagebox.showinfo(
-                title="Entry Saved", message="The journal entry was successfully saved."
-            )
-        else:
+        if not save_new_journal_entry(text, password):
             messagebox.showwarning(
                 title="Saving Failed", message="The journal entry could not be saved."
             )
+
+        # Report successful save to the user
+        messagebox.showinfo(
+            title="Entry Saved", message="The journal entry was successfully saved."
+        )
+
+        # Reload the reading tab saved journal entries list to reflect the newest entry
+        self.rjournal_selector.configure(values=list_available_journal_entries())
 
     def reading_open(self):
         # TODO Implement
