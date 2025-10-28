@@ -172,6 +172,9 @@ class GUIApp:
                 title="Saving Failed", message="The journal entry could not be saved."
             )
 
+        # Reload the reading tab saved journal entries list to reflect the newest entry
+        self.rjournal_selector.configure(values=list_available_journal_entries())
+
         # Report successful save to the user
         messagebox.showinfo(
             title="Entry Saved", message="The journal entry was successfully saved."
@@ -180,9 +183,6 @@ class GUIApp:
         # Remove text and password content from screen
         self.writing_content.delete("1.0", "end")
         self.writing_password_entry.delete(0, "end")
-
-        # Reload the reading tab saved journal entries list to reflect the newest entry
-        self.rjournal_selector.configure(values=list_available_journal_entries())
 
     def reading_open(self):
         # TODO Implement
