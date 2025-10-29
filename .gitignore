@@ -23,3 +23,6 @@ uv.lock
 
 # pytest temporary directory
 pytesttmp/
+
+# App iconset image
+MyIcon.icns
