@@ -253,6 +253,7 @@ class GUIApp:
             height=10,
             highlightthickness=0,
             font="sans-serif",
+            wrap="word",
         )
 
         # Perform grid layout in the tab
