@@ -5,7 +5,7 @@ import getpass
 from mnemosyne_journal.journal import JournalEntry
 
 
-__version__ = "3.0.0"
+__version__ = "3.0.1"
 
 
 def show_license_details() -> None:
