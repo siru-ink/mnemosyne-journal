@@ -87,13 +87,16 @@ def list_available_journal_entries(
         # There are no journal entries available
         return []
 
+    # Sort the entry names with the newest entry at the beginning
+    sorted_raw_entry_names: list[str] = sorted(raw_entry_names, reverse=True)
+
     # Convert the filename into more humanly readable names (e.g. Oct 01 2025 - 12:45:00)
     formatted_entry_names: list[str] = [
         datetime.strptime(stem, "%Y%m%d%H%M%S").strftime("%b %d %Y - %H:%M:%S")
-        for stem in raw_entry_names
+        for stem in sorted_raw_entry_names
     ]
 
-    return sorted(formatted_entry_names, reverse=True)
+    return formatted_entry_names
 
 
 class GUIApp:
