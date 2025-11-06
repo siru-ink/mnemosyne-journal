@@ -9,7 +9,7 @@ authors = [{ name = "siru", email = "siru@codessh.de" }]
 maintainers = [{ name = "siru", email = "siru@codessh.de" }]
 keywords = ["journaling"]
 classifiers = [
-  "Development Status :: 1 - Planning",
+  "Development Status :: 5 - Production/Stable",
   "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
   "Natural Language :: English",
   "Programming Language :: Python :: 3",
